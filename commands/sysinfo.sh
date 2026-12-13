@@ -5,13 +5,28 @@
 # stdout 是数据，进度说明走 stderr。
 
 cmd_sysinfo() {
-  local __scope=""
+  local __scope="" __json=""
+
   cli_opt_init
+  cli_opt __json --json -j
   cli_opts "$@" || return $?
 
   app_conf_load || return $?
 
   __scope=${SK_OPTS_LEFT[0]:-summary}
+
+  # --json：stdout 单行 JSON（agent 契约，与 health/audit 一致）
+  if [ -n "$__json" ]; then
+    case "$__scope" in
+      summary) sysinfo_summary_json ;;
+      *)
+        log_error "--json 目前只支持 summary（收到: ${__scope}）"
+        return "$SK_USAGE"
+        ;;
+    esac
+    return $?
+  fi
+
   case "$__scope" in
     summary) sysinfo_summary ;;
     cpu) sysinfo_cpu ;;
@@ -74,6 +89,47 @@ sysinfo_cpu() {
 # sysinfo_mem —— 内存明细
 sysinfo_mem() {
   sysinfo_mem_lines
+  return 0
+}
+
+# sysinfo_summary_json —— 一屏摘要的机器可读版（stdout 单行 JSON）
+sysinfo_summary_json() {
+  local __load="" __ip="" __mem_used="" __mem_total=""
+  lin_load_avg __load
+  __ip=$(sysinfo_primary_ip)
+
+  if [ -r /proc/meminfo ]; then
+    local __total_kb="" __avail_kb=""
+    __total_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || printf '0')
+    __avail_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null || printf '0')
+    lin_is_number "$__total_kb" || __total_kb=0
+    lin_is_number "$__avail_kb" || __avail_kb=0
+    __mem_total=$__total_kb
+    __mem_used=$((__total_kb - __avail_kb))
+  elif os_has_cmd vm_stat; then
+    # macOS：Pages active × 4096 估字节，再换算 KB（与 sysinfo mem 同一口径）
+    local __pages="" __total_b=""
+    __pages=$(vm_stat 2>/dev/null | awk '/Pages active/ {print $3}' | tr -d '.')
+    __total_b=$(sysctl -n hw.memsize 2>/dev/null || printf '0')
+    lin_is_number "$__pages" || __pages=0
+    lin_is_number "$__total_b" || __total_b=0
+    __mem_used=$((__pages * 4096 / 1024))
+    __mem_total=$((__total_b / 1024))
+  fi
+
+  printf '{"host":"%s","os":"%s","kernel":"%s","arch":"%s","uptime":"%s","load":"%s","cores":%s,"mem_used_kb":%s,"mem_total_kb":%s,"root_fs":"%s","ip":"%s","svc_manager":"%s"}\n' \
+    "$(lin_json_escape "$(uname -n 2>/dev/null || printf '?')")" \
+    "$(lin_json_escape "$(lin_distro)")" \
+    "$(lin_json_escape "$(uname -sr 2>/dev/null || printf '?')")" \
+    "$(lin_json_escape "$(uname -m 2>/dev/null || printf '?')")" \
+    "$(lin_json_escape "$(sysinfo_uptime)")" \
+    "$(lin_json_escape "${__load:-}")" \
+    "$(sysinfo_cpu_count)" \
+    "${__mem_used:-0}" \
+    "${__mem_total:-0}" \
+    "$(lin_json_escape "$(df -h / 2>/dev/null | awk 'NR==2 {print $3" used / "$2" ("$5")"}')")" \
+    "$(lin_json_escape "${__ip:-}")" \
+    "$(lin_json_escape "$(lin_svc_manager)")"
   return 0
 }
 

@@ -1,0 +1,100 @@
+# linuxToolbox
+
+> 离线可用、可交互、可扩展的 Linux 运维工具箱。27 个子命令覆盖健康巡检、磁盘与 inode、进程服务、网络、日志、备份恢复、NTP、防火墙、安全基线、现场打包。stdout 只给数据，退出码即接口，Bash 3.2+。
+
+AI agent 从这里开始：下面的命令清单与输出契约是自足的，不需要再抓网页。人类文档见 https://yi-nology.github.io/linuxtoolbox/
+
+## 机器接口（本工具自带）
+
+- `linuxtoolbox ai guide` —— 输出契约、退出码、安全边界、配方（stdout 是数据）
+- `linuxtoolbox ai commands` —— TSV 命令清单：name / group / risk / requires / usage / desc
+- `linuxtoolbox ai recipes` —— TSV 任务配方：task / command / note
+- `linuxtoolbox --completion bash` —— 补全脚本（含扩展命令）
+- `linuxtoolbox api` —— 嵌入用公开 API 文档（lin_* / ltb_* / 退出码 / 环境变量）
+
+## 命令（27）
+
+系统信息：`sysinfo` `time`
+健康与排障：`health`（16 项巡检，支持 --json）
+磁盘与清理：`disk`（df|inode|top|find） `clean`（默认 dry-run） `mount` `smart`
+进程与服务：`proc` `service` `cron`
+网络：`net`（ip|route|listen|ping|port|dns）
+日志：`logs`（file|grep|journal）
+备份与恢复：`backup` `restore`（sha256 校验）
+安全与权限：`user` `firewall` `expiry` `audit`（安全基线，支持 --json）
+软件与内核：`pkg` `sysctl`
+收集与工具：`collect` `cheat`
+扩展与基础：`doctor` `extend` `embed` `api` `version` `ai` + 示例扩展 `hello`
+
+完整清单与分组/风险/依赖：`linuxtoolbox ai commands`
+
+## 输出契约
+
+- stdout 只有数据；日志走 stderr，前缀 `[INFO]` `[ OK ]` `[WARN]` `[ERROR]`
+- 巡检类（health / audit）stdout 是报告行：`[ OK ]` / `[WARN]` / `[FAIL]` / `[SKIP]`，
+  末行汇总：`----- <title> 汇总: ok=N warn=N fail=N skip=N -----`
+- `--json` 时 stdout 恰好一行 JSON，明细挪到 stderr：
+  `{"title":str,"ok":int,"warn":int,"fail":int,"skip":int}`
+- `sysinfo --json` 是一屏摘要对象：host / os / kernel / arch / uptime / load / cores /
+  mem_used_kb / mem_total_kb / root_fs / ip / svc_manager
+
+## 退出码（即接口）
+
+| 码 | 含义 |
+|---|---|
+| 0 | 成功（巡检：无 FAIL，WARN 允许） |
+| 1 | 一般错误（巡检：至少一个 FAIL） |
+| 2 | 用法错（参数/范围/命令名不对） |
+| 3 | 前置不满足（缺工具、目录不存在、需要终端、端口不通） |
+| 4 | 网络失败 |
+| 5 | 校验失败（sha256 不匹配） |
+
+## 安全边界
+
+- `clean` 默认 dry-run（打印 `DRY-RUN:` 行），`--yes` 才真删（risk=high）
+- `restore` 默认拒绝覆盖，加 `--force`；tarball 被篡改时 exit 5 且不解包
+- 交互模式：risk=high 默认拒绝，risk=medium 默认不
+- 直接执行带显式动作 = 用户意图，不再弹确认
+
+## 常用配方
+
+    机器体检        linuxtoolbox health all --json
+    安全基线        linuxtoolbox audit --json
+    一屏概况        linuxtoolbox sysinfo --json
+    现场打包        linuxtoolbox collect -o /tmp
+    备份            linuxtoolbox backup <path> -o <outdir>
+    恢复            linuxtoolbox restore <dir> -C / --force
+    端口探测        linuxtoolbox net port <host> <port>     # 0=通 3=不通
+    磁盘/inode      linuxtoolbox disk df | disk inode
+    找命令          linuxtoolbox ai commands | awk -F'\t' '$2 ~ /磁盘/'
+
+## 扩展（给工具加命令）
+
+放 `.sh` 进 `$LTB_HOME/ext` / `$LTB_EXT_DIR` / `~/.linuxtoolbox/ext`，文件里用
+`ltb_cmd NAME DESC "usage" --group G --requires t1,t2 --risk low|medium|high` 注册，
+自动进帮助、补全、菜单、`ai commands`。骨架：`linuxtoolbox extend new <name>`。
+
+## 被别的工程引用（当基础库）
+
+    linuxtoolbox embed to <target>
+    . <target>/vendor/linuxtoolbox/lib/bootstrap.sh
+    # lin_conf / lin_check_* / lin_need_tools / lin_distro ... （见 linuxtoolbox api）
+
+## 环境变量
+
+| 变量 | 作用 |
+|---|---|
+| `LTB_HOME` | 工具箱根目录（嵌入时设置） |
+| `LTB_EXT_DIR` | 额外扩展目录 |
+| `APP_CONF` | 配置文件路径（默认 $LTB_HOME/config） |
+| `HEALTH_CHECK_TARGETS` | 巡检连通性目标 `host:port ...` |
+| `HEALTH_DNS_NAME` | 巡检 DNS 解析目标 |
+| `CERT_DIRS` | 证书扫描目录（空格分隔） |
+| `BACKUP_DIR` / `COLLECT_DIR` | 备份 / 收集根目录 |
+
+## 链接
+
+- 网站：https://yi-nology.github.io/linuxtoolbox/
+- 仓库：https://github.com/yi-nology/linuxtoolbox
+- 库（shellkit）：https://github.com/yi-nology/shellkit
+- 同族：k8stoolbox / vmtoolbox（同一架构）

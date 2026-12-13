@@ -532,7 +532,11 @@ ln -s "$PWD/bin/linuxtoolbox" ~/.local/bin/linuxtoolbox
 
 <span class="c"># 跑测试与静态检查</span>
 make test    <span class="c"># 5 个测试文件，真实二进制，离线可跑</span>
-make lint    <span class="c"># shellcheck</span></code></pre>
+make lint    <span class="c"># shellcheck</span>
+
+<span class="c"># 给 AI agent 的机器接口</span>
+linuxtoolbox ai guide      <span class="c"># 输出契约 / 退出码 / 配方</span>
+linuxtoolbox ai commands   <span class="c"># TSV 命令清单</span></code></pre>
     </div>
   </section>
 
@@ -773,6 +777,7 @@ lint=0</div>
   <div class="container">
     <p class="fbrand">🐧 LinuxToolbox</p>
     <p><a href="https://github.com/yi-nology/linuxtoolbox">GitHub</a> ·
+      <a href="llms.txt">llms.txt（AI 入口）</a> ·
       基于 <a href="https://github.com/yi-nology/shellkit">shellkit</a> ·
       <a href="https://github.com/yi-nology">yi-nology</a></p>
     <p style="margin-top:8px">把复杂运维变简单</p>

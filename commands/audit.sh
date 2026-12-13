@@ -5,15 +5,43 @@
 # 退出码：0=无 FAIL（可有 WARN），1=存在 FAIL 项。全部只读，不改任何配置。
 
 cmd_audit() {
-  local __scope=""
+  local __scope="" __json="" __drc=0
+
   cli_opt_init
+  cli_opt __json --json -j
   cli_opts "$@" || return $?
 
   app_conf_load || return $?
 
   __scope=${SK_OPTS_LEFT[0]:-all}
 
+  # --json：明细走 stderr，stdout 只留一行 JSON（与 health 同一契约）
+  if [ -n "$__json" ]; then
+    {
+      lin_check_begin "安全基线扫描 ($__scope)"
+      _audit_dispatch "$__scope" || __drc=$?
+    } >&2
+    if [ "$__drc" -ne 0 ]; then
+      return "$__drc"
+    fi
+    lin_check_summary_json
+    if [ "${LIN_CHK_FAIL:-0}" -gt 0 ]; then
+      return "$SK_ERR"
+    fi
+    return 0
+  fi
+
   lin_check_begin "安全基线扫描 ($__scope)"
+  _audit_dispatch "$__scope" || __drc=$?
+  if [ "$__drc" -ne 0 ]; then
+    return "$__drc"
+  fi
+  lin_check_end
+}
+
+# _audit_dispatch SCOPE —— 按范围跑检查项
+_audit_dispatch() {
+  local __scope=${1:-all}
   case "$__scope" in
     all)
       audit_passwd || true
@@ -32,7 +60,7 @@ cmd_audit() {
       return "$SK_USAGE"
       ;;
   esac
-  lin_check_end
+  return 0
 }
 
 # audit_passwd —— 空密码账户（读 /etc/shadow 第 2 字段，需要 root）

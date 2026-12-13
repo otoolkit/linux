@@ -98,6 +98,25 @@ linuxtoolbox extend list          # 确认已加载
 扩展查找顺序：`$LTB_HOME/ext/` → `$LTB_EXT_DIR/` → `~/.linuxtoolbox/ext/`。
 扩展与内置命令同权：进帮助、进补全、进交互菜单，同样能标 `--requires` 与 `--risk`。
 
+## 给 AI 用
+
+工具自带机器接口，agent 不用抓网页、不用猜退出码：
+
+```bash
+linuxtoolbox ai guide       # 输出契约 / 退出码 / 安全边界 / 配方（stdout 是数据）
+linuxtoolbox ai commands    # TSV 命令清单：name group risk requires usage desc
+linuxtoolbox ai recipes     # TSV 任务配方：task command note
+linuxtoolbox health all --json   # 单行 JSON，明细走 stderr
+linuxtoolbox audit --json        # 同上
+linuxtoolbox sysinfo --json      # 一屏摘要对象
+```
+
+机器可读入口（网页同款内容）：<https://yi-nology.github.io/linuxtoolbox/llms.txt>
+
+约定：stdout 只给数据，日志走 stderr；退出码即接口
+（0 成功 / 1 巡检有 FAIL / 2 用法错 / 3 前置不满足 / 5 校验失败）。
+`tests/test_ai_docs.sh` 守卫 llms.txt、`ai commands` 与注册表三者不漂移。
+
 ## 被别人引用：embed
 
 ```bash

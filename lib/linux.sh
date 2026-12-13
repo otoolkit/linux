@@ -98,6 +98,53 @@ lin_is_root() {
   return 1
 }
 
+# _lin_is_tty —— stdin 是不是终端；测试里可 stub 掉来验证提示路径
+_lin_is_tty() {
+  [ -t 0 ]
+}
+
+# lin_confirm_danger LABEL [confirmed] —— 危险操作二次确认
+# 两步（只在 TTY 下发生）：
+#   1. y/N 确认（默认拒绝）—— 若已在交互菜单的风险确认里问过，传 confirmed 跳过
+#   2. 逐字输入 LABEL 才放行（回车/输错 = 取消）
+# 非交互（管道/cron/CI）直接放行：脚本路径已由 --yes/--force 等显式开关把关；
+# 全局 -y（SHELLKIT_NONINTERACTIVE=1）同样跳过，作为预授权逃生口。
+# 交互菜单里调用时由 interactive.sh 设 LTB_INTERACTIVE_CONFIRMED=1，
+# 避免「风险确认 + 这里再问一遍 y/N」变成三连问。
+# @exitcode 0 放行
+# @exitcode 1 用户取消（两步任一没过）
+# @stability stable
+lin_confirm_danger() {
+  local __label=${1:-} __typed=""
+  if [ -z "$__label" ]; then
+    return "$SK_USAGE"
+  fi
+  if ! _lin_is_tty; then
+    return 0
+  fi
+  if [ "${SHELLKIT_NONINTERACTIVE:-0}" = "1" ]; then
+    return 0
+  fi
+  # 第一步：y/N（交互菜单已问过则跳过）
+  if [ "${2:-}" != "confirmed" ] && [ "${LTB_INTERACTIVE_CONFIRMED:-0}" != "1" ]; then
+    if ! confirm "危险操作: ${__label} ，确认继续？" n; then
+      log_warn "已取消"
+      return 1
+    fi
+  fi
+  # 第二步：逐字输入操作名
+  if ! ask __typed "二次确认: 请逐字输入「${__label}」（回车取消）" "" ""; then
+    log_warn "已取消"
+    return 1
+  fi
+  if [ "$__typed" != "$__label" ]; then
+    log_warn "输入不匹配，已取消"
+    return 1
+  fi
+  log_ok "二次确认通过: ${__label}"
+  return 0
+}
+
 # ---------- 路径与时间 ----------
 
 # lin_ts —— 时间戳（备份/收集目录名用）

@@ -648,7 +648,7 @@ clean	磁盘与清理	high		clean [tmp|logs|pkg] [--yes]	磁盘清理（默认 d
       <div class="cell mid reveal">
         <div class="mini-stat" style="font-size:26px;">dry-run</div>
         <h3>默认安全</h3>
-        <p><code>clean</code> 不加 <code>--yes</code> 只打印计划；<code>restore</code> 默认拒绝覆盖；高危交互默认拒绝。不可逆的动作永远先问一遍。</p>
+        <p><code>clean</code> 不加 <code>--yes</code> 只打印计划；<code>restore</code> 默认拒绝覆盖。危险操作在终端上要<b>两步确认</b>——先 y/N，再逐字输入操作名。</p>
       </div>
       <div class="cell mid reveal">
         <h3><span class="ico">🐧</span> 三个入口，一种工具箱</h3>

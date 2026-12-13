@@ -32,6 +32,10 @@ curl -fsSL https://raw.githubusercontent.com/yi-nology/linuxtoolbox/main/install
 装完软链到 `~/.local/bin/linuxtoolbox`（不在 PATH 会提示怎么加）。
 `config` 在升级时保留；清理只删下载临时目录，绝不碰源码树。
 
+**危险操作二次确认**：`clean --yes`、`restore --force`、服务启停、挂载、
+`time sync`、`sysctl set` 在终端上先问 y/N、再要求逐字输入操作名；
+脚本/cron（非 TTY）放行，`-y` 可整体跳过。
+
 ## 三种用法
 
 ```bash

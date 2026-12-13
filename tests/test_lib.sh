@@ -58,6 +58,66 @@ _ltb_test_load=""
 lin_load_avg _ltb_test_load
 assert_ne "" "$_ltb_test_load" "lin_load_avg fills caller var"
 
+# CASE: lin_confirm_danger 单元（stub TTY + stub confirm/ask，测两步逻辑本身）
+# shellkit 的 confirm 自己也查 TTY，管道输入会直接走默认 n —— 所以这里
+# 把 confirm/ask 换成可控 stub，验证的是本函数的编排与标签比对。
+_lin_is_tty() { return 0; } # 强制认为在终端上
+
+# 第一步拒绝（用户答 n）→ 取消（1）
+confirm() { return 1; }
+rc=0
+lin_confirm_danger "demo" || rc=$?
+assert_eq "1" "$rc" "refuses when first y/N is no"
+
+# 两步都过：confirm ok + ask 给精确标签 → 放行（0）
+confirm() { return 0; }
+ask() { printf -v "$1" '%s' "demo"; return 0; }
+rc=0
+lin_confirm_danger "demo" || rc=$?
+assert_eq "0" "$rc" "accepts y + exact label"
+
+# 标签输错 → 取消（1）
+ask() { printf -v "$1" '%s' "nope"; return 0; }
+rc=0
+lin_confirm_danger "demo" || rc=$?
+assert_eq "1" "$rc" "refuses mismatched label"
+
+# confirmed 标记：跳过第一步（confirm 若被调用会返回 1 导致失败）
+confirm() { return 1; }
+ask() { printf -v "$1" '%s' "demo"; return 0; }
+rc=0
+lin_confirm_danger "demo" confirmed || rc=$?
+assert_eq "0" "$rc" "confirmed flag skips first y/N, only label needed"
+
+# 菜单环境变量等价于 confirmed（interactive.sh 会 export 它）
+confirm() { return 1; }
+LTB_INTERACTIVE_CONFIRMED=1
+export LTB_INTERACTIVE_CONFIRMED
+rc=0
+lin_confirm_danger "demo" || rc=$?
+assert_eq "0" "$rc" "LTB_INTERACTIVE_CONFIRMED skips first step too"
+unset LTB_INTERACTIVE_CONFIRMED
+
+# 全局 -y（SHELLKIT_NONINTERACTIVE=1）= 预授权，两步全跳
+SHELLKIT_NONINTERACTIVE=1
+export SHELLKIT_NONINTERACTIVE
+rc=0
+lin_confirm_danger "demo" || rc=$?
+assert_eq "0" "$rc" "SHELLKIT_NONINTERACTIVE skips danger confirm"
+unset SHELLKIT_NONINTERACTIVE
+
+# 非 TTY 直接放行（脚本/cron 路径）
+_lin_is_tty() { return 1; }
+rc=0
+lin_confirm_danger "demo" || rc=$?
+assert_eq "0" "$rc" "non-tty passes through"
+
+# 空标签 → 用法错（2）
+_lin_is_tty() { return 0; }
+rc=0
+lin_confirm_danger "" || rc=$?
+assert_eq "2" "$rc" "empty label is usage error"
+
 # CASE: 注册表 API（现场注册一条测试命令）
 ltb_test_handler() { printf 'test-cmd-ok\n'; }
 ltb_cmd test-cmd "test command" "test-cmd" --group "其它" --risk low \

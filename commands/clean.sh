@@ -13,8 +13,9 @@ cmd_clean() {
 
   app_conf_load || return $?
 
-  # dry-run 不碰盘不用锁；真删时拿锁，防止两个 clean 同时删
+  # dry-run 不碰盘不用锁；真删时先二次确认再拿锁
   if [ -n "$__yes" ]; then
+    lin_confirm_danger "clean --yes" || return 1
     if ! lock_acquire ltb-clean 5; then
       log_error "另一个 clean 正在运行（锁: ltb-clean）"
       return "$SK_PRECOND"

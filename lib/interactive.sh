@@ -228,7 +228,12 @@ _ltb_run_interactive() {
   esac
 
   __rc=0
+  # 菜单路径已做过风险确认（上面的 confirm）—— 告诉 lin_confirm_danger
+  # 跳过它的第一步 y/N，只留逐字输入，避免三连问
+  LTB_INTERACTIVE_CONFIRMED=1
+  export LTB_INTERACTIVE_CONFIRMED
   _ltb_dispatch "$__name" $__args || __rc=$?
+  unset LTB_INTERACTIVE_CONFIRMED
   if [ "$__rc" -eq 0 ]; then
     log_ok "$__name 完成"
   else

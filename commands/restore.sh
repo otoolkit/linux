@@ -69,6 +69,11 @@ cmd_restore() {
     fi
   fi
 
+  # --force 会覆盖已有文件：二次确认后再动
+  if [ -n "$__force" ]; then
+    lin_confirm_danger "restore --force" || return 1
+  fi
+
   # 解包是写动作：拿锁，防止两个 restore 同时往一个目录里解
   if ! lock_acquire ltb-restore 5; then
     log_error "另一个 restore 正在运行（锁: ltb-restore）"

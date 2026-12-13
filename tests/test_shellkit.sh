@@ -65,6 +65,20 @@ else
   printf '%s\n' "skip: python3 not available for listener test" >&2
 fi
 
+# CASE: 危险操作二次确认 —— 非交互（stdin 非 TTY）直接放行到业务前置检查
+# sysctl set 会走到 root 检查（非 root → 3）；若确认逻辑在非 TTY 下误拦会是 1
+rc=0
+"$ENTRY" sysctl set vm.swappiness 60 >/dev/null 2>&1 || rc=$?
+assert_eq "3" "$rc" "non-tty: danger confirm passes through to precondition"
+
+# service stop 同理（macOS 无 systemd → 3；Linux 非 root/正常则继续）
+rc=0
+"$ENTRY" service stop definitely-not-a-unit >/dev/null 2>&1 || rc=$?
+case "$rc" in
+  0 | 1 | 3) ;;
+  *) _fail "service stop non-tty returned $rc" ;;
+esac
+
 # CASE: 并发锁 —— 锁被持有时 backup 拒绝（exit 3），释放后成功
 T=$(mktemp -d "${TEST_TMP_ROOT}/lock.XXXXXX")
 LOCKDIR="${TMPDIR:-/tmp}/shellkit-ltb-backup.lock"

@@ -113,6 +113,8 @@ service_log() {
 # service_ctl ACTION NAME —— start/stop/restart（写类动作，交互模式有确认）
 service_ctl() {
   local __action=${1:-} __name=${2:-}
+  # 启停/重启会造成中断：二次确认
+  lin_confirm_danger "service $__action $__name" || return 1
   _service_need || return $?
   log_info "systemctl $__action $__name"
   run systemctl "$__action" "$__name"

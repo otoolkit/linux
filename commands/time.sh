@@ -85,6 +85,8 @@ time_status() {
 # time_sync —— 触发一次时间同步（写类动作）
 # 优先级：timedatectl set-ntp → chronyc makestep → ntpdate
 time_sync() {
+  # 改系统时钟：二次确认
+  lin_confirm_danger "time sync" || return 1
   if [ "$(os_name)" = "darwin" ]; then
     log_error "macOS 上请用系统设置或 sntp；linuxtoolbox 不改 macOS 时间设置"
     return "$SK_PRECOND"

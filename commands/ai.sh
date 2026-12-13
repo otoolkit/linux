@@ -126,8 +126,16 @@ collect, cheat sheet. Interactive menu + REPL when run with no args.
 - restore refuses to overwrite without --force; tampered tarball exits 5 before extracting.
 - Mutating commands take a lock (ltb-backup/restore/collect/clean): a second
   concurrent run exits 3 instead of racing.
-- Interactive mode: risk=high defaults to reject, risk=medium defaults to no.
-- Direct execution with an explicit action = user intent (no confirmation prompt).
+- DANGEROUS OPS NEED DOUBLE CONFIRMATION on a TTY:
+    1) y/N prompt (default no)
+    2) type the exact action name to proceed (e.g. "service stop nginx")
+  Covered: clean --yes, restore --force, service start/stop/restart,
+  mount on/off, time sync, sysctl set.
+  Non-TTY (pipes/cron/CI) passes through — explicit flags (--yes/--force)
+  are the authorization there. Global -y (SHELLKIT_NONINTERACTIVE=1) skips
+  prompts as a pre-authorization escape hatch.
+- Interactive menu: risk=high defaults to reject, risk=medium defaults to no;
+  after that the dangerous-action type-to-confirm still applies (2 prompts total).
 
 ## VALIDATION & SUGGESTIONS
 - Ports go through shellkit validate_port (1-65535); bad input exits 2 with reason.

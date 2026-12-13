@@ -95,6 +95,8 @@ sysctl_set() {
   local __key=${1:-} __val=${2:-}
   # 值不允许换行（会破坏 sysctl -w 的 KEY=VALUE 解析）
   lin_validated validate_single_line "$__val" || return $?
+  # 改内核参数：二次确认
+  lin_confirm_danger "sysctl set ${__key}" || return 1
   if ! lin_is_root; then
     log_error "sysctl set 需要 root"
     return "$SK_PRECOND"

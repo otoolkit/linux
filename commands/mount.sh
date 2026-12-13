@@ -20,6 +20,7 @@ cmd_mount() {
         log_error "用法: linuxtoolbox mount on <source> <mountpoint> [-o OPTS]"
         return "$SK_USAGE"
       fi
+      lin_confirm_danger "mount on ${SK_OPTS_LEFT[2]}" || return 1
       mount_on "${SK_OPTS_LEFT[1]}" "${SK_OPTS_LEFT[2]}" "$__opts"
       ;;
     off)
@@ -27,6 +28,7 @@ cmd_mount() {
         log_error "用法: linuxtoolbox mount off <mountpoint>"
         return "$SK_USAGE"
       fi
+      lin_confirm_danger "mount off ${SK_OPTS_LEFT[1]}" || return 1
       mount_off "${SK_OPTS_LEFT[1]}"
       ;;
     *)

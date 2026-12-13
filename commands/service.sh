@@ -38,7 +38,7 @@ cmd_service() {
       service_ctl "$__action" "${SK_OPTS_LEFT[1]}"
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: list|status|log|start|stop|restart）"
+      lin_suggest_action "${__action}" list status log start stop restart
       return "$SK_USAGE"
       ;;
   esac

@@ -16,7 +16,7 @@ cmd_firewall() {
     status) firewall_status ;;
     rules) firewall_rules ;;
     *)
-      log_error "未知动作: ${__action}（可用: status|rules）"
+      lin_suggest_action "${__action}" status rules
       return "$SK_USAGE"
       ;;
   esac

@@ -13,6 +13,14 @@ cmd_clean() {
 
   app_conf_load || return $?
 
+  # dry-run 不碰盘不用锁；真删时拿锁，防止两个 clean 同时删
+  if [ -n "$__yes" ]; then
+    if ! lock_acquire ltb-clean 5; then
+      log_error "另一个 clean 正在运行（锁: ltb-clean）"
+      return "$SK_PRECOND"
+    fi
+  fi
+
   __action=${SK_OPTS_LEFT[0]:-tmp}
   case "$__action" in
     tmp) clean_tmp ;;
@@ -24,7 +32,7 @@ cmd_clean() {
       clean_pkg
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: tmp|logs|pkg|all）"
+      lin_suggest_action "${__action}" tmp logs pkg all
       return "$SK_USAGE"
       ;;
   esac

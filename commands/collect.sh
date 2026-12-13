@@ -13,6 +13,12 @@ cmd_collect() {
 
   app_conf_load || return $?
 
+  # 并发收集会互相覆盖同秒目录 —— 拿锁
+  if ! lock_acquire ltb-collect 5; then
+    log_error "另一个 collect 正在运行（锁: ltb-collect）"
+    return "$SK_PRECOND"
+  fi
+
   local __dir="" __rc=0
   if [ -n "$__outdir" ]; then
     __dir="$__outdir/collect-$(lin_ts)"

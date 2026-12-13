@@ -17,7 +17,7 @@ cmd_ai() {
     commands) ai_commands || return $? ;;
     recipes) ai_recipes || return $? ;;
     *)
-      log_error "未知动作: ${__action}（可用: guide|commands|recipes）"
+      lin_suggest_action "${__action}" guide commands recipes
       return "$SK_USAGE"
       ;;
   esac
@@ -68,6 +68,7 @@ inode 使用率	linuxtoolbox disk inode	小文件爆炸比容量先满
 定时任务查看	linuxtoolbox cron list	crontab + cron.d + systemd timers
 网络接口与监听	linuxtoolbox net ip / net listen
 TCP 端口探测	linuxtoolbox net port <host> <port>	不通 exit 3
+等端口就绪	linuxtoolbox net wait <host> <port> --timeout 60	部署脚本等依赖；超时 exit 4
 日志尾部	linuxtoolbox logs file <path> -n 200
 日志内搜索	linuxtoolbox logs grep <path> <pattern>
 NTP 状态	linuxtoolbox time status
@@ -123,16 +124,30 @@ collect, cheat sheet. Interactive menu + REPL when run with no args.
 ## SAFETY
 - clean defaults to DRY-RUN (prints "DRY-RUN: ..." lines); requires --yes to act.
 - restore refuses to overwrite without --force; tampered tarball exits 5 before extracting.
+- Mutating commands take a lock (ltb-backup/restore/collect/clean): a second
+  concurrent run exits 3 instead of racing.
 - Interactive mode: risk=high defaults to reject, risk=medium defaults to no.
 - Direct execution with an explicit action = user intent (no confirmation prompt).
+
+## VALIDATION & SUGGESTIONS
+- Ports go through shellkit validate_port (1-65535); bad input exits 2 with reason.
+- Unknown actions/scopes are edit-distance suggested:
+    [ERROR] 未知输入: statuz（可用: status sync）
+    [INFO] 你是想输入 status 吗？
+
+## COLOR
+- Report lines [ OK ]/[WARN]/[FAIL]/[SKIP] are colored when stderr is a TTY.
+- SHELLKIT_COLOR=always|never overrides; --no-color disables; colors never
+  touch stdout data (safe for pipes); --json stdout stays plain.
 
 ## RECIPES (most useful for agents)
   machine checkup    linuxtoolbox health all --json
   security baseline  linuxtoolbox audit --json
-  one-liner summary  linuxtoolbox sysinfo
+  one-liner summary  linuxtoolbox sysinfo --json
   bundle forensics   linuxtoolbox collect -o /tmp
   backup a dir       linuxtoolbox backup <path> -o <outdir>
   probe a port       linuxtoolbox net port <host> <port>   # exit 0=open, 3=closed
+  wait for a port    linuxtoolbox net wait <host> <port> --timeout 60  # 0=ready 4=timeout
   find the command   linuxtoolbox ai commands | awk -F'\t' '$2 ~ /磁盘/'
 
 ## EXTEND

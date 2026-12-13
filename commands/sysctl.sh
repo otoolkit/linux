@@ -29,7 +29,7 @@ cmd_sysctl() {
       sysctl_set "${SK_OPTS_LEFT[1]}" "${SK_OPTS_LEFT[2]}"
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: show|get|set）"
+      lin_suggest_action "${__action}" show get set
       return "$SK_USAGE"
       ;;
   esac
@@ -93,6 +93,8 @@ sysctl_get() {
 # sysctl_set KEY VALUE —— 改运行时参数（root）
 sysctl_set() {
   local __key=${1:-} __val=${2:-}
+  # 值不允许换行（会破坏 sysctl -w 的 KEY=VALUE 解析）
+  lin_validated validate_single_line "$__val" || return $?
   if ! lin_is_root; then
     log_error "sysctl set 需要 root"
     return "$SK_PRECOND"

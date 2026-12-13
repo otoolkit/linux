@@ -56,7 +56,7 @@ _audit_dispatch() {
     suid) audit_suid || true ;;
     sshd) audit_sshd || true ;;
     *)
-      log_error "未知范围: ${__scope}（可用: all|passwd|sudoers|writable|suid|sshd）"
+      lin_suggest_action "${__scope}" all passwd sudoers writable suid sshd
       return "$SK_USAGE"
       ;;
   esac

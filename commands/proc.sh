@@ -30,7 +30,7 @@ cmd_proc() {
       proc_pid "${SK_OPTS_LEFT[1]}"
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: top|name|pid）"
+      lin_suggest_action "${__action}" top name pid
       return "$SK_USAGE"
       ;;
   esac

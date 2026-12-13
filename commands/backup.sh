@@ -27,6 +27,17 @@ cmd_backup() {
     fi
   done
 
+  # tag 进目录名：单行校验，防换行注入路径
+  if [ -n "$__tag" ]; then
+    lin_validated validate_single_line "$__tag" || return $?
+  fi
+
+  # 同一秒同 tag 会撞目录；并发跑互相踩 —— 拿锁（等 5s，拿不到退出 3）
+  if ! lock_acquire ltb-backup 5; then
+    log_error "另一个 backup 正在运行（锁: ltb-backup）"
+    return "$SK_PRECOND"
+  fi
+
   local __dir="" __tar="" __manifest="" __src="" __rc=0
   if [ -n "$__outdir" ]; then
     __dir="$__outdir/$(lin_ts)"

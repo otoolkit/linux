@@ -16,7 +16,7 @@ cmd_time() {
     status) time_status ;;
     sync) time_sync ;;
     *)
-      log_error "未知动作: ${__action}（可用: status|sync）"
+      lin_suggest_action "${__action}" status sync
       return "$SK_USAGE"
       ;;
   esac

@@ -20,7 +20,7 @@ cmd_cheat() {
       cheat_show "${SK_OPTS_LEFT[1]}"
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: list|show TOPIC）"
+      lin_suggest_action "${__action}" list show
       return "$SK_USAGE"
       ;;
   esac
@@ -148,7 +148,7 @@ gzip -k file             压缩保留原文件
 EOF
       ;;
     *)
-      log_error "未知主题: ${__topic}（cheat list 看列表）"
+      lin_suggest_action "${__topic}" file text net proc disk svc perm find archive
       return "$SK_USAGE"
       ;;
   esac

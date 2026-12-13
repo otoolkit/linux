@@ -22,7 +22,7 @@ cmd_expiry() {
       expiry_user "${SK_OPTS_LEFT[1]}"
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: list|user NAME）"
+      lin_suggest_action "${__action}" list user
       return "$SK_USAGE"
       ;;
   esac

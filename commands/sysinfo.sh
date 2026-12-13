@@ -33,7 +33,7 @@ cmd_sysinfo() {
     mem) sysinfo_mem ;;
     os) sysinfo_os ;;
     *)
-      log_error "未知范围: ${__scope}（可用: summary|cpu|mem|os）"
+      lin_suggest_action "${__scope}" summary cpu mem os
       return "$SK_USAGE"
       ;;
   esac

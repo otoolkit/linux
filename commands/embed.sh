@@ -31,7 +31,7 @@ cmd_embed() {
       embed_api_doc || return $?
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: to <DIR> | api）"
+      lin_suggest_action "${__action}" to api
       return "$SK_USAGE"
       ;;
   esac

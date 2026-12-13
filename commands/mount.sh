@@ -30,7 +30,7 @@ cmd_mount() {
       mount_off "${SK_OPTS_LEFT[1]}"
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: list|on|off）"
+      lin_suggest_action "${__action}" list on off
       return "$SK_USAGE"
       ;;
   esac

@@ -16,7 +16,7 @@ cmd_pkg() {
     list) pkg_list ;;
     updates) pkg_updates ;;
     *)
-      log_error "未知动作: ${__action}（可用: list|updates）"
+      lin_suggest_action "${__action}" list updates
       return "$SK_USAGE"
       ;;
   esac

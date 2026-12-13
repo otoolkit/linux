@@ -69,6 +69,12 @@ cmd_restore() {
     fi
   fi
 
+  # 解包是写动作：拿锁，防止两个 restore 同时往一个目录里解
+  if ! lock_acquire ltb-restore 5; then
+    log_error "另一个 restore 正在运行（锁: ltb-restore）"
+    return "$SK_PRECOND"
+  fi
+
   log_info "解包 $__tar → $__dest"
   run tar -xzf "$__tar" -C "$__dest"
   log_ok "恢复完成"

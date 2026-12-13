@@ -37,7 +37,7 @@ cmd_logs() {
       logs_journal "${SK_OPTS_LEFT[1]}" "${__num:-}"
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: file|grep|journal）"
+      lin_suggest_action "${__action}" file grep journal
       return "$SK_USAGE"
       ;;
   esac

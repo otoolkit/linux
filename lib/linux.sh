@@ -143,6 +143,19 @@ lin_new_backup_dir() {
 # ---------- 检查项记账 ----------
 # 内部计数器以 LIN_CHK_ 前缀暴露，仅供 lin_check_* 自身读写；
 # 调用方只用 lin_check_begin / _ok / _warn / _fail / _skip / _end 这一组。
+# 状态词颜色跟随 shellkit 的 SK_COLOR_ON（TTY 自动开；--no-color /
+# SHELLKIT_COLOR=never 关闭；--json 时明细走 stderr，颜色不影响 stdout）。
+
+# _lin_paint LABEL COLOR TEXT —— 按 SK_COLOR_ON 决定带不带 ANSI
+_lin_paint() {
+  local __label=${1:-} __color=${2:-} __text=${3:-}
+  if [ "${SK_COLOR_ON:-0}" = "1" ] && [ -n "$__color" ]; then
+    printf '\033[%sm[%s]\033[0m %s' "$__color" "$__label" "$__text"
+  else
+    printf '[%s] %s' "$__label" "$__text"
+  fi
+  return 0
+}
 
 lin_check_begin() {
   local __title=${1:-检查}
@@ -161,19 +174,23 @@ lin_check_note() {
   case "$__state" in
     ok)
       LIN_CHK_OK=$((${LIN_CHK_OK:-0} + 1))
-      printf '[%s] %s\n' "$LIN_ST_OK" "$__text"
+      _lin_paint "$LIN_ST_OK" "1;32" "$__text"
+      printf '\n'
       ;;
     warn)
       LIN_CHK_WARN=$((${LIN_CHK_WARN:-0} + 1))
-      printf '[%s] %s\n' "$LIN_ST_WARN" "$__text"
+      _lin_paint "$LIN_ST_WARN" "1;33" "$__text"
+      printf '\n'
       ;;
     fail)
       LIN_CHK_FAIL=$((${LIN_CHK_FAIL:-0} + 1))
-      printf '[%s] %s\n' "$LIN_ST_FAIL" "$__text"
+      _lin_paint "$LIN_ST_FAIL" "1;31" "$__text"
+      printf '\n'
       ;;
     skip)
       LIN_CHK_SKIP=$((${LIN_CHK_SKIP:-0} + 1))
-      printf '[%s] %s\n' "$LIN_ST_SKIP" "$__text"
+      _lin_paint "$LIN_ST_SKIP" "1;30" "$__text"
+      printf '\n'
       ;;
     *)
       printf '[????] %s\n' "$__text"
@@ -189,8 +206,15 @@ lin_check_skip() { lin_check_note skip "${1:-}"; }
 
 # lin_check_end —— 打印汇总行；有 FAIL 返回 SK_ERR，只有 WARN 返回 SK_OK
 # （告警不阻断巡检脚本的退出码语义：0=可接受，1=有故障需要处理）
+# 汇总行有 FAIL 时整行标红，扫一眼就知道要不要管。
 lin_check_end() {
-  printf '%s\n' "----- ${LIN_CHK_TITLE:-检查} 汇总: ok=${LIN_CHK_OK:-0} warn=${LIN_CHK_WARN:-0} fail=${LIN_CHK_FAIL:-0} skip=${LIN_CHK_SKIP:-0} -----"
+  local __sum=""
+  __sum="----- ${LIN_CHK_TITLE:-检查} 汇总: ok=${LIN_CHK_OK:-0} warn=${LIN_CHK_WARN:-0} fail=${LIN_CHK_FAIL:-0} skip=${LIN_CHK_SKIP:-0} -----"
+  if [ "${LIN_CHK_FAIL:-0}" -gt 0 ] && [ "${SK_COLOR_ON:-0}" = "1" ]; then
+    printf '\033[1;31m%s\033[0m\n' "$__sum"
+  else
+    printf '%s\n' "$__sum"
+  fi
   if [ "${LIN_CHK_FAIL:-0}" -gt 0 ]; then
     return "$SK_ERR"
   fi
@@ -231,6 +255,41 @@ lin_is_number() {
     '' | *[!0-9]*) return 1 ;;
     *) return 0 ;;
   esac
+}
+
+# lin_suggest_action BAD ACTION1 ACTION2... —— 未知输入时用编辑距离给建议
+# 包一层 shellkit 的 str_suggest；BAD 与候选完全相同或没有候选时只报错。
+# 用法（命令的未知分支）：lin_suggest_action "$__action" a b c; return $SK_USAGE
+# @exitcode 0 总是（错误信息已打到 stderr，调用方自己 return SK_USAGE）
+# @stability stable
+lin_suggest_action() {
+  local __bad=${1:-} __best=""
+  shift
+  if [ "$#" -eq 0 ]; then
+    return 0
+  fi
+  __best=$(str_suggest "$__bad" "$@" 2>/dev/null) || __best=""
+  if [ -n "$__best" ] && [ "$__best" != "$__bad" ]; then
+    log_error "未知输入: ${__bad}（可用: $*）"
+    log_info "你是想输入 ${__best} 吗？"
+  else
+    log_error "未知输入: ${__bad}（可用: $*）"
+  fi
+  return 0
+}
+
+# lin_validated VALIDATE_FN VALUE —— 调 shellkit validate_*，失败把原因说清楚
+# 用法：lin_validated validate_port "$__port" || return $?
+# @exitcode 0 校验通过
+# @exitcode 2 校验失败（SK_USAGE）
+# @stability stable
+lin_validated() {
+  local __fn=${1:-} __val=${2:-}
+  if "$__fn" "$__val"; then
+    return 0
+  fi
+  log_error "输入无效: ${__val}（${SK_VALIDATE_ERR:-校验失败}）"
+  return "$SK_USAGE"
 }
 
 # lin_tool_version CMD —— 工具版本号（各家参数不一致，逐个试）

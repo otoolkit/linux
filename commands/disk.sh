@@ -27,7 +27,7 @@ cmd_disk() {
       ;;
     inode) disk_inode ;;
     *)
-      log_error "未知动作: ${__action}（可用: df|top|find|inode）"
+      lin_suggest_action "${__action}" df top find inode
       return "$SK_USAGE"
       ;;
   esac

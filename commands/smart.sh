@@ -33,7 +33,7 @@ cmd_smart() {
       smart_attr "${SK_OPTS_LEFT[1]}"
       ;;
     *)
-      log_error "未知动作: ${__action}（可用: list|health|attr）"
+      lin_suggest_action "${__action}" list health attr
       return "$SK_USAGE"
       ;;
   esac

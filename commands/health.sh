@@ -79,7 +79,7 @@ _lin_health_dispatch() {
     raid) health_raid || true ;;
     oom) health_oom || true ;;
     *)
-      log_error "未知范围: ${__scope}（可用: all|disk|inode|mem|load|swap|svc|time|user|reboot|cert|dns|conn|zombie|fd|raid|oom）"
+      lin_suggest_action "${__scope}" all disk inode mem load swap svc time user reboot cert dns conn zombie fd raid oom
       return "$SK_USAGE"
       ;;
   esac
@@ -434,8 +434,8 @@ health_conn() {
   for __t in $__targets; do
     __host=${__t%%:*}
     __port=${__t##*:}
-    if ! lin_is_number "$__port"; then
-      lin_check_skip "连通性目标格式错（应为 host:port）: $__t"
+    if ! validate_port "$__port"; then
+      lin_check_skip "连通性目标端口无效（应为 host:port）: $__t"
       continue
     fi
     if (exec 3<>"/dev/tcp/${__host}/${__port}") 2>/dev/null; then

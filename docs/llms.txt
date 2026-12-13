@@ -49,6 +49,19 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 | 4 | 网络失败 |
 | 5 | 校验失败（sha256 不匹配） |
 
+## 输出颜色
+
+- 巡检报告的 `[ OK ]/[WARN]/[FAIL]/[SKIP]` 在 stderr 是 TTY 时自动上色；
+- `SHELLKIT_COLOR=always|never` 覆盖自动判断，`--no-color` 全局关闭；
+- 颜色只出现在报告行，stdout 数据与 `--json` 永远是纯文本。
+
+## 并发与校验
+
+- 写类命令（backup/restore/collect/clean --yes）会拿锁（`ltb-*`），
+  并发第二实例 exit 3，不会互相踩。
+- 端口走 shellkit `validate_port`，非法输入 exit 2 并给出原因。
+- 未知动作/范围按编辑距离给建议：`你是想输入 status 吗？`
+
 ## 安全边界
 
 - `clean` 默认 dry-run（打印 `DRY-RUN:` 行），`--yes` 才真删（risk=high）
@@ -65,6 +78,7 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
     备份            linuxtoolbox backup <path> -o <outdir>
     恢复            linuxtoolbox restore <dir> -C / --force
     端口探测        linuxtoolbox net port <host> <port>     # 0=通 3=不通
+    等端口就绪      linuxtoolbox net wait <host> <port> --timeout 60  # 0=就绪 4=超时
     磁盘/inode      linuxtoolbox disk df | disk inode
     找命令          linuxtoolbox ai commands | awk -F'\t' '$2 ~ /磁盘/'
 
@@ -91,6 +105,8 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 | `HEALTH_DNS_NAME` | 巡检 DNS 解析目标 |
 | `CERT_DIRS` | 证书扫描目录（空格分隔） |
 | `BACKUP_DIR` / `COLLECT_DIR` | 备份 / 收集根目录 |
+| `SHELLKIT_COLOR` | `always`/`never` 强制彩色开关（默认自动跟 TTY） |
+| `SHELLKIT_LOG_FORMAT` | `json` 时日志变单行 JSON（采集器用） |
 
 ## 链接
 

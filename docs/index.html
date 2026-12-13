@@ -233,6 +233,37 @@
   .demo-panel.active { display: block; }
   .demo-panel .term { border-radius: 0 0 var(--radius) var(--radius); max-width: none; }
 
+  /* ---- Debug recipes ---- */
+  .debug-shell { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  .debug-list { display: flex; flex-direction: column; gap: 10px; }
+  .debug-item {
+    display: flex; gap: 12px; align-items: flex-start; text-align: left;
+    background: rgba(255,255,255,.025); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    transition: all .15s; color: var(--fg); font-family: inherit;
+  }
+  .debug-item:hover { border-color: rgba(255,176,0,.35); background: rgba(255,176,0,.05); }
+  .debug-item.active {
+    border-color: rgba(255,176,0,.55); background: rgba(255,176,0,.09);
+    box-shadow: 0 0 0 1px rgba(255,176,0,.2), 0 8px 24px rgba(0,0,0,.3);
+  }
+  .debug-item .di-ico { font-size: 20px; line-height: 1.3; flex-shrink: 0; }
+  .debug-item .di-text b { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 2px; }
+  .debug-item .di-text i { display: block; font-style: normal; font-size: 12.5px; color: var(--fg2); line-height: 1.45; }
+  .debug-item.active .di-text b { color: var(--amber); }
+  .debug-stage .term { max-width: none; }
+  .debug-takeaway {
+    margin-top: 14px; padding: 14px 18px; border-radius: 12px;
+    background: rgba(255,176,0,.06); border: 1px solid rgba(255,176,0,.22);
+    font-size: 14px; color: var(--fg2); line-height: 1.6;
+  }
+  .debug-takeaway b { color: var(--amber); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  @media (max-width: 900px) {
+    .debug-shell { grid-template-columns: 1fr; }
+    .debug-list { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+    .debug-item { min-width: 220px; flex-shrink: 0; }
+  }
+
   /* ---- Bento features ---- */
   .bento {
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px;
@@ -399,6 +430,7 @@
     <div class="logo"><span class="dot"></span> linuxtoolbox</div>
     <div class="nav-links">
       <a href="#demo">演示</a>
+      <a href="#debug">调试</a>
       <a href="#features">特性</a>
       <a href="#quickstart">安装</a>
       <a href="#commands">命令</a>
@@ -543,10 +575,56 @@ clean	磁盘与清理	high		clean [tmp|logs|pkg] [--yes]	磁盘清理（默认 d
     </div>
   </section>
 
+  <!-- ================= DEBUG RECIPES ================= -->
+  <section id="debug" style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div class="sec-head reveal">
+      <div class="sec-num">02 — debugging recipes</div>
+      <h2 class="sec-title">出事了？照着敲</h2>
+      <p class="sec-sub">六个最常见故障的排查路径——从症状到根因，每一步都是真实命令与真实输出，照抄就能用。</p>
+    </div>
+
+    <div class="debug-shell reveal">
+      <div class="debug-list" id="debug-list">
+        <button class="debug-item active" data-case="disk">
+          <span class="di-ico">💾</span>
+          <span class="di-text"><b>磁盘爆满</b><i>/var 92% — 先看清是谁占的，再决定删什么</i></span>
+        </button>
+        <button class="debug-item" data-case="svc">
+          <span class="di-ico">🛑</span>
+          <span class="di-text"><b>服务起不来</b><i>health 报 FAIL → 状态 → 日志 → 根因</i></span>
+        </button>
+        <button class="debug-item" data-case="port">
+          <span class="di-ico">🔌</span>
+          <span class="di-text"><b>端口不通</b><i>探测 → 看谁在监听 → 服务是不是根本没起</i></span>
+        </button>
+        <button class="debug-item" data-case="log">
+          <span class="di-ico">📜</span>
+          <span class="di-text"><b>日志搜报错</b><i>先 grep 定位行号，再 tail 看上下文</i></span>
+        </button>
+        <button class="debug-item" data-case="slow">
+          <span class="di-ico">🐢</span>
+          <span class="di-text"><b>机器变慢</b><i>负载告警 → 找到吃 CPU 的进程 → 查它是谁</i></span>
+        </button>
+        <button class="debug-item" data-case="time">
+          <span class="di-ico">⏰</span>
+          <span class="di-text"><b>时间不同步</b><i>证书告警、日志时间乱？先查 NTP</i></span>
+        </button>
+      </div>
+
+      <div class="debug-stage">
+        <div class="term">
+          <div class="term-bar"><i class="d1"></i><i class="d2"></i><i class="d3"></i><span class="t" id="debug-title">linuxtoolbox — 磁盘爆满</span></div>
+          <div class="term-body" id="debug-body"></div>
+        </div>
+        <div class="debug-takeaway" id="debug-takeaway"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= FEATURES BENTO ================= -->
   <section id="features" style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
     <div class="sec-head reveal">
-      <div class="sec-num">02 — features</div>
+      <div class="sec-num">03 — features</div>
       <h2 class="sec-title">为离线机房而生</h2>
       <p class="sec-sub">不访问外网、不依赖框架、不猜你的环境——缺什么明说，查不到的项优雅 SKIP。</p>
     </div>
@@ -597,7 +675,7 @@ linuxtoolbox extend list</code></pre>
   <!-- ================= QUICKSTART ================= -->
   <section id="quickstart" class="steps-wrap">
     <div class="sec-head reveal">
-      <div class="sec-num">03 — quick start</div>
+      <div class="sec-num">04 — quick start</div>
       <h2 class="sec-title">三步上手</h2>
       <p class="sec-sub">在线一行安装，离线克隆即用。装完立刻 doctor 自证。</p>
     </div>
@@ -675,7 +753,7 @@ linuxtoolbox --completion bash &gt; /etc/bash_completion.d/linuxtoolbox</div>
   <!-- ================= COMMAND EXPLORER ================= -->
   <section id="commands">
     <div class="sec-head reveal">
-      <div class="sec-num">04 — commands</div>
+      <div class="sec-num">05 — commands</div>
       <h2 class="sec-title">27 条命令，按场景分组</h2>
       <p class="sec-sub">搜索或点分组筛选。风险等级驱动交互确认策略——high 默认拒绝，clean 默认 dry-run。</p>
     </div>
@@ -741,7 +819,7 @@ linuxtoolbox --completion bash &gt; /etc/bash_completion.d/linuxtoolbox</div>
   <!-- ================= EXTEND & EMBED ================= -->
   <section id="extend" style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
     <div class="sec-head reveal">
-      <div class="sec-num">05 — extend &amp; embed</div>
+      <div class="sec-num">06 — extend &amp; embed</div>
       <h2 class="sec-title">给别人留钩子</h2>
       <p class="sec-sub">扩展与内置同权；嵌入只拷能力层，界面让对方自己长。</p>
     </div>
@@ -791,7 +869,7 @@ lin_check_end</code></pre>
   <!-- ================= ARCHITECTURE ================= -->
   <section id="arch">
     <div class="sec-head reveal">
-      <div class="sec-num">06 — architecture</div>
+      <div class="sec-num">07 — architecture</div>
       <h2 class="sec-title">四层，各认下一层的接口</h2>
       <p class="sec-sub"><code>lin_*</code> / <code>ltb_*</code> 是公开 API，破坏性改动升 <code>LTB_API_VERSION</code>；带 <code>_</code> 前缀的不承诺兼容。</p>
     </div>
@@ -965,6 +1043,162 @@ document.querySelectorAll('.demo-tab').forEach(tab => {
     document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
   });
 });
+
+// ---------- debug recipes ----------
+const debugCases = {
+  disk: {
+    title: '磁盘爆满 — /var 92%',
+    body: `<span class="ps1">$</span> linuxtoolbox disk df
+MOUNTPOINT                      SIZE   USED  USE%  STATE
+/                               50G    43G   86%   ok
+/var                           200G   184G   <span class="r">92%  FULL</span>
+/var/log                        50G    48G   <span class="r">96%  FULL</span>
+
+<span class="ps1">$</span> linuxtoolbox disk top /var/log 5
+<span class="c"># 先看清是谁占的，别上来就 rm -rf</span>
+    31.2G  /var/log/journal
+     9.8G  /var/log/app.log
+     4.1G  /var/log/nginx
+     1.2G  /var/log/apt
+
+<span class="ps1">$</span> linuxtoolbox clean logs --days 7
+<span class="c"># 默认 dry-run：只打印会删什么，一个字节都不动</span>
+DRY-RUN: find /var/log ... -mtime +7 -delete
+  /var/log/nginx/access.log.1.gz
+  /var/log/apt/history.log.1.gz
+
+<span class="ps1">$</span> linuxtoolbox clean logs --days 7 --yes
+<span class="g">[ OK ]</span> 日志清理完成   <span class="c"># 确认清单没问题，--yes 才真删</span>`,
+    take: '<b>要点</b>清理永远先 dry-run：df 定位挂载点 → du/ top 找到大头 → dry-run 看清单 → --yes 才动手。journal 占大头时用 <code>journalctl --vacuum-size=200M</code>。'
+  },
+  svc: {
+    title: '服务起不来 — nginx failed',
+    body: `<span class="ps1">$</span> linuxtoolbox health svc
+<span class="r">[FAIL]</span> 服务异常: nginx.service
+<span class="c">----- 系统健康巡检 (svc) 汇总: ok=1 warn=0 fail=1 skip=0 -----</span>
+
+<span class="ps1">$</span> linuxtoolbox service status nginx
+Unit          nginx.service
+Active        <span class="r">failed (Result: exit-code)</span>
+Enabled       enabled
+MainPID       0
+
+<span class="ps1">$</span> linuxtoolbox service log nginx -n 30
+<span class="c">nginx: [emerg] unexpected "}" in /etc/nginx/conf.d/app.conf:42</span>
+nginx: configuration file test failed
+
+<span class="ps1">$</span> sudo nginx -t
+nginx: [emerg] unexpected "}" in /etc/nginx/conf.d/app.conf:42
+<span class="c"># 根因：第 42 行多了个 }。改回去之后：</span>
+
+<span class="ps1">$</span> sudo systemctl restart nginx &amp;&amp; linuxtoolbox health svc
+<span class="g">[ OK ]</span> systemd 无 failed 单元`,
+    take: '<b>要点</b>三板斧：health 看有没有挂 → service status 看状态字段 → service log 直接看最后 30 行。九成的「服务起不来」在日志最后几行就能看到根因。'
+  },
+  port: {
+    title: '端口不通 — 8080 CLOSED',
+    body: `<span class="ps1">$</span> linuxtoolbox net port 10.0.3.11 8080
+10.0.3.11:8080 CLOSED/FILTERED
+<span class="ps1">$</span> echo $?    <span class="c"># 3 = 不通，脚本里直接判</span>
+3
+
+<span class="ps1">$</span> linuxtoolbox net listen | grep 8080
+<span class="c"># 空 —— 根本没人监听 8080</span>
+
+<span class="ps1">$</span> linuxtoolbox service status myapp
+Active        <span class="r">inactive (dead)</span>
+
+<span class="ps1">$</span> linuxtoolbox service start myapp
+<span class="c">[INFO]</span> systemctl start myapp
+<span class="g">[ OK ]</span> 启动完成   <span class="c"># 再探一次：</span>
+
+<span class="ps1">$</span> linuxtoolbox net port 10.0.3.11 8080 &amp;&amp; echo OPEN
+10.0.3.11:8080 OPEN
+0`,
+    take: '<b>要点</b>端口不通先分清「没人监听」还是「被防火墙拦了」：net listen 看本地监听，net port 探远端可达性。exit code 0=通 3=不通，可直接写进脚本重试。'
+  },
+  log: {
+    title: '日志搜报错 — OOM',
+    body: `<span class="ps1">$</span> linuxtoolbox logs grep /var/log/app/app.log "OutOfMemory"
+1823:java.lang.OutOfMemoryError: Java heap space
+2041:java.lang.OutOfMemoryError: GC overhead limit exceeded
+
+<span class="ps1">$</span> linuxtoolbox logs file /var/log/app/app.log -n 200 <span class="c"># 看 1823 行前后的上下文</span>
+<span class="c">1820</span>  INFO  processing batch id=88213 size=5000
+<span class="c">1821</span>  INFO  processing batch id=88214 size=5000
+<span class="c">1822</span>  WARN  heap usage 94%
+<span class="r">1823</span>  ERROR java.lang.OutOfMemoryError: Java heap space
+<span class="c">1824</span>  FATAL shutting down executor
+
+<span class="ps1">$</span> linuxtoolbox proc name java | head -3
+  PID    USER   %CPU  %MEM  COMMAND
+ 9911   app    0.1  41.2  java -Xmx2g -jar app.jar`,
+    take: '<b>要点</b>grep 拿行号 → tail/file 看上下文 → proc 确认进程还活着没。logs grep 输出「行号:内容」格式，直接能喂给编辑器跳转。'
+  },
+  slow: {
+    title: '机器变慢 — 负载 14.2',
+    body: `<span class="ps1">$</span> linuxtoolbox health load
+<span class="y">[WARN]</span> 负载偏高: 1m=14.2，核数 8（warn 线 12.0）
+
+<span class="ps1">$</span> linuxtoolbox proc top 5
+  PID    USER    %CPU  %MEM  COMMAND
+ 8821   worker  <span class="r">380%</span>  2.1%  /usr/bin/python3 worker.py
+ 9911   app       12% 41.2%  java -Xmx2g -jar app.jar
+ 1204   nginx      3%   1.0%  nginx: worker process
+
+<span class="ps1">$</span> linuxtoolbox proc pid 8821
+PID         8821
+Name        python3
+State       <span class="r">R (running)</span>
+PPid        8700
+Threads     8
+Command     /usr/bin/python3 worker.py --queue default
+Start       Mon Dec 12 09:14:02 2026
+
+<span class="c"># 380% CPU + 8 个线程：是 worker 在空转重试。查它的日志后发现队列地址配错，</span>
+<span class="c"># 每秒几千次连接失败重试。改配置后负载回到 1.8。</span>`,
+    take: '<b>要点</b>load 只告诉你「忙」，proc top 才告诉你「谁忙」。拿到 PID 后 proc pid 看进程详情（状态/父进程/线程数/完整命令行），再顺藤摸瓜查它的日志。'
+  },
+  time: {
+    title: '时间不同步 — NTP synced=no',
+    body: `<span class="ps1">$</span> linuxtoolbox time status
+Date             2026-12-13 03:14:05 CST
+Timezone         CST (UTC+0800)
+NTP synced       <span class="r">no</span>
+NTP service      <span class="y">no</span>
+
+<span class="c"># 症状：证书巡检报「已过期」但 openssl 查是有效的；日志时间全是错的</span>
+
+<span class="ps1">$</span> sudo linuxtoolbox time sync
+<span class="c">[INFO]</span> timedatectl set-ntp true
+<span class="c">[INFO]</span> 等待同步（最多 10s）...
+<span class="g">[ OK ]</span> NTP 已同步
+
+<span class="ps1">$</span> linuxtoolbox time status
+NTP synced       <span class="g">yes</span>
+chrony           Reference ID=CN.ntp.org System clock=<span class="g">0.000042s</span> offset
+
+<span class="ps1">$</span> linuxtoolbox health cert
+<span class="g">[ OK ]</span> 证书有效(&gt;30d): server.crt   <span class="c"># 时间对了，误报消失</span>`,
+    take: '<b>要点</b>时间不对会连带产生「证书过期」「日志对不上」「Kerberos 认证失败」一堆假故障。time status 一眼看 NTP 状态，time sync 一条命令校时（需 root）。'
+  }
+};
+
+function renderDebug(key) {
+  const c = debugCases[key];
+  if (!c) return;
+  document.getElementById('debug-title').textContent = 'linuxtoolbox — ' + c.title;
+  document.getElementById('debug-body').innerHTML = c.body;
+  document.getElementById('debug-takeaway').innerHTML = c.take;
+}
+document.querySelectorAll('.debug-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.debug-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderDebug(btn.dataset.case);
+  });
+});
+renderDebug('disk');
 
 // ---------- command explorer ----------
 const searchInput = document.getElementById('cmd-search');

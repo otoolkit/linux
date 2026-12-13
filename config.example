@@ -1,0 +1,36 @@
+# linuxtoolbox 配置样例。
+# 复制成 config 后修改；conf_set 会以 600 权限原子写入。
+# 取值优先级：显式参数 > 环境变量 > 本文件 > 内置默认值。
+
+# ---- 备份与收集 ----
+BACKUP_DIR=/var/backups/linuxtoolbox
+# COLLECT_DIR=/var/tmp/linuxtoolbox
+# COLLECT_KEEP=7
+
+# ---- 健康巡检阈值 ----
+HEALTH_DISK_THRESHOLD=85
+HEALTH_MEM_THRESHOLD=85
+HEALTH_LOAD_THRESHOLD=4        # 负载（1 分钟）绝对值告警线（与核数联动见 health_load）
+HEALTH_SWAP_THRESHOLD=80
+HEALTH_OPENFILES_THRESHOLD=80  # fd 已用百分比
+HEALTH_CERT_WARN_DAYS=30       # 证书剩余天数告警线
+
+# ---- 健康巡检目标（留空则对应项 SKIP）----
+# HEALTH_DNS_NAME=www.example.com          # DNS 解析测试目标
+# HEALTH_CHECK_TARGETS="127.0.0.1:6443 db.example.com:5432"   # 连通性 host:port 列表
+# CERT_DIRS="/etc/ssl/private /etc/nginx /etc/letsencrypt/live"  # 证书扫描目录（不含 CA bundle）
+
+# ---- 日志 ----
+LOG_TAIL_LINES=500
+# JOURNAL_LINES=200
+
+# ---- 清理（clean 的默认安全边界）----
+# CLEAN_LOG_KEEP_DAYS=14
+# CLEAN_TMP_KEEP_DAYS=7
+
+# ---- 时间同步 ----
+# NTP_SERVERS="ntp.aliyun.com ntp2.aliyun.com"
+
+# ---- 其它 ----
+# COLLECT_DIR=/var/tmp/linuxtoolbox
+# COLLECT_KEEP=7

@@ -1,0 +1,128 @@
+# linuxToolbox
+
+[![Pages](https://img.shields.io/badge/🌐-使用网站-yi--nology.github.io/linuxtoolbox-3fb950)](https://yi-nology.github.io/linuxtoolbox/)
+[![Bash](https://img.shields.io/badge/bash-3.2%2B-4EAA25)](https://github.com/yi-nology/shellkit)
+[![shellkit](https://img.shields.io/badge/built%20on-shellkit-8A8A8A)](https://github.com/yi-nology/shellkit)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+离线可用、可交互、可扩展的 **Linux 系统运维工具箱** —— 也可以被别的工程**当基础库引用**。
+
+一套 shell 覆盖**系统概况、健康巡检、磁盘分析与清理、进程与服务、网络诊断、日志排障、
+备份恢复、用户权限、现场信息打包、命令速查**，面向没有外网的机房与堡垒机环境。
+用 [shellkit](https://github.com/yi-nology/shellkit) 装配：日志走 stderr、失败有固定退出码、
+写文件原子、Bash 3.2+ 兼容（macOS 自带 bash 直接跑）。
+
+## 三种用法
+
+```bash
+linuxtoolbox                     # 无参数 → 交互式菜单（分组/向导/风险确认）
+linuxtoolbox --interactive       # 同上
+linuxtoolbox health all          # 直接执行（可脚本化、可接 cron）
+linuxtoolbox --completion bash   # 生成补全脚本（含扩展命令）
+```
+
+交互菜单里的 `c) 命令行模式` 是一个真正的 REPL：逐条输入命令、`help` 列表、
+`exit` 退出，单条命令失败不结束会话。
+
+```bash
+. vendor/linuxtoolbox/lib/bootstrap.sh   # 别的工程引用它 → 只拿能力，不带界面
+lin_check_begin "巡检"
+lin_check_ok "磁盘正常"
+lin_check_end
+```
+
+## 架构
+
+分层自下而上，每层只认下一层的接口：
+
+```
+vendor/shellkit        通用 Bash 能力（日志/配置/原子写/重试/锁/CLI 框架）
+   ↑
+lib/bootstrap.sh       ★ 基础层入口（别人引用的就是这层）
+  ├─ lib/linux.sh        Linux 领域 API（配置、巡检记账、系统探测、路径约定）
+  └─ lib/registry.sh     命令元数据（分组 / 依赖工具 / 风险等级 / 来源）
+   ↑
+lib/app.sh             应用装配：配置 + 内置命令 + ext/ 扩展发现
+lib/interactive.sh     交互式前端（菜单 + REPL，元数据驱动）
+   ↑
+bin/linuxtoolbox       入口：直接执行 / 交互 / 补全
+commands/*.sh          每个子命令一个文件，末尾 ltb_cmd 注册自己
+ext/*.sh               扩展（与内置命令同权）
+```
+
+设计原则（与 k8stoolbox 同源）：
+
+- **stdout 只给数据**，日志一律走 stderr —— 管道里拿到的永远是干净结果
+- **元数据驱动的交互**：分组、依赖、风险全部来自注册表，加命令不用改菜单
+- **默认安全**：`clean` 默认 dry-run，`restore` 默认拒绝覆盖，高危动作交互中默认拒绝
+- **离线优先**：零外网依赖，测试用真实二进制跑，不 mock
+
+## 命令一览
+
+| 分组 | 命令 | 说明 |
+|---|---|---|
+| 系统信息 | `sysinfo` | 主机/内核/CPU/内存/负载/网络一屏摘要 |
+| 系统信息 | `time` | 时间同步（NTP）状态与校时（`status`/`sync`） |
+| 健康与排障 | `health` | 16 项巡检：磁盘/inode/内存/负载/swap/服务/时间/用户/重启待定/证书/DNS/连通性/僵尸/fd/RAID/OOM，支持 `--json` |
+| 磁盘与清理 | `disk` | 挂载点分析、**inode 用量**、大目录排行、大文件查找 |
+| 磁盘与清理 | `clean` | tmp/日志/包缓存清理，**默认 dry-run** |
+| 磁盘与清理 | `mount` | 挂载表查看、挂载/卸载（幂等、需 root） |
+| 磁盘与清理 | `smart` | 磁盘 S.M.A.R.T. 健康（依赖 smartctl） |
+| 进程与服务 | `proc` | CPU/内存排行、按名查找、单进程详情 |
+| 进程与服务 | `service` | systemd 服务状态/日志/启停（无 systemd 明确报 3） |
+| 进程与服务 | `cron` | 定时任务查看：crontab / cron.d / systemd timers |
+| 网络 | `net` | 接口/路由/监听/端口探测/DNS/ping |
+| 日志 | `logs` | 文件尾部/文件内搜索/journal |
+| 备份与恢复 | `backup` | tar 打包 + MANIFEST + sha256（相对路径打包） |
+| 备份与恢复 | `restore` | sha256 校验恢复，默认拒绝覆盖 |
+| 安全与权限 | `user` | 登录会话/sudo 组/最近登录/身份 |
+| 安全与权限 | `firewall` | 防火墙状态（nft/iptables/ufw/firewalld 自动探测） |
+| 安全与权限 | `expiry` | 密码与账户过期检查（chage） |
+| 安全与权限 | `audit` | 安全基线扫描：空密码/sudoers 权限/全局可写/SUID/sshd 策略 |
+| 软件与内核 | `pkg` | 软件包概览与待升级列表（apt/dnf/yum/apk/pacman/brew） |
+| 软件与内核 | `sysctl` | 关键内核参数速览与调整（set 仅运行时生效） |
+| 收集与工具 | `collect` | 现场诊断信息打包（离线排障） |
+| 收集与工具 | `cheat` | 离线命令速查（10 个主题） |
+| 扩展与基础 | `doctor` | 工具链与工程自检 |
+| 扩展与基础 | `extend` | 扩展管理（list/path/new/doc） |
+| 扩展与基础 | `embed` | 嵌出基础库到别的工程 |
+| 扩展与基础 | `api` / `version` | 公开 API / 版本 |
+
+## 扩展：别人可以往你身上加命令
+
+```bash
+linuxtoolbox extend new mytool    # 生成骨架到 ~/.linuxtoolbox/ext/
+linuxtoolbox extend list          # 确认已加载
+```
+
+扩展查找顺序：`$LTB_HOME/ext/` → `$LTB_EXT_DIR/` → `~/.linuxtoolbox/ext/`。
+扩展与内置命令同权：进帮助、进补全、进交互菜单，同样能标 `--requires` 与 `--risk`。
+
+## 被别人引用：embed
+
+```bash
+linuxtoolbox embed to /path/to/other-project
+# 对方工程里一行接入：
+. vendor/linuxtoolbox/lib/bootstrap.sh
+```
+
+只拷基础层（`lib/` + `vendor/shellkit` + `VERSION` + `API.md`），
+不拷 commands/tests/ext —— 应用层让对方自己长。公开 API 见 `linuxtoolbox api`。
+
+## 开发
+
+```bash
+make test          # 全部测试（真实二进制，离线可跑）
+make lint          # shellcheck
+make completion    # 打印补全脚本
+```
+
+加一个子命令：新建 `commands/<cmd>.sh`，写 `cmd_<cmd>` 函数，文件末尾
+`ltb_cmd <cmd> "描述" "<cmd> [选项]" --group "分组"`，然后 `make test`。
+分发器、菜单、补全自动跟着注册表走，不用改。
+
+## 兼容性
+
+- Bash 3.2+（macOS 自带 3.2.57 直接跑）
+- Linux（systemd 服务类命令）与 macOS（只读类命令全部可用）
+- 退出码：0 成功 / 1 一般错误（巡检有 FAIL）/ 2 用法错 / 3 前置不满足 / 5 校验失败

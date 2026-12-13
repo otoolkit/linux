@@ -1,0 +1,295 @@
+#!/usr/bin/env bash
+#
+# linux.sh —— LinuxToolbox 共享层：配置解析、检查记账、系统探测、路径约定。
+# 约定（与 shellkit 一致）：
+#   - stdout 只给数据；进度与结论说明走 log_*（stderr）
+#   - 出参用 printf -v，不直接改调用方变量
+#   - Bash 3.2 兼容：禁 declare -A / local -n / mapfile / ${v^^} / [[ -v ]]
+#   - 空数组遍历写成 ${arr[@]+"${arr[@]}"}
+
+# ---------- 常量 ----------
+
+# 检查项状态词（人类模式下打印的前缀）
+LIN_ST_OK=" OK "
+LIN_ST_WARN="WARN"
+LIN_ST_FAIL="FAIL"
+LIN_ST_SKIP="SKIP"
+
+# ---------- 配置取值（显式参数 > 环境变量 > 配置文件 > 默认值）----------
+
+# lin_conf KEY DEFAULT —— 取值并去掉首尾空白
+lin_conf() {
+  local __key=${1:-} __default=${2:-} __raw=""
+  __raw=$(conf_get_any "$__key" "$__default")
+  str_trim __raw
+  printf '%s\n' "$__raw"
+}
+
+# ---------- 前置检查 ----------
+
+# lin_need_tools TOOL... —— 缺任何一个返回 SK_PRECOND，列出缺哪些
+lin_need_tools() {
+  local __missing="" __t=""
+  for __t in "$@"; do
+    if ! os_has_cmd "$__t"; then
+      __missing="$__missing $__t"
+    fi
+  done
+  if [ -n "$__missing" ]; then
+    log_error "缺少工具:${__missing}（离线环境请先安装后重试）"
+    return "$SK_PRECOND"
+  fi
+  return 0
+}
+
+# ---------- 系统探测 ----------
+
+# lin_os —— linux | darwin | other（shellkit os_name 的语义别名，便于记忆）
+lin_os() {
+  os_name
+}
+
+# lin_distro —— 发行版标识（读 /etc/os-release；读不到回退 uname）
+lin_distro() {
+  local __id="" __pretty=""
+  if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    __id=$(. /etc/os-release 2>/dev/null && printf '%s' "${ID:-}")
+    # shellcheck disable=SC1091
+    __pretty=$(. /etc/os-release 2>/dev/null && printf '%s' "${PRETTY_NAME:-}")
+    if [ -n "$__pretty" ]; then
+      printf '%s\n' "$__pretty"
+      return 0
+    fi
+    if [ -n "$__id" ]; then
+      printf '%s\n' "$__id"
+      return 0
+    fi
+  fi
+  printf '%s\n' "$(uname -s 2>/dev/null || printf 'unknown')"
+  return 0
+}
+
+# lin_svc_manager —— systemd | launchd | none（当前平台可用的服务管理器）
+lin_svc_manager() {
+  if [ -n "${SK_SVC_PLATFORM:-}" ]; then
+    printf '%s\n' "$SK_SVC_PLATFORM"
+    return 0
+  fi
+  case "$(os_name)" in
+    linux)
+      if os_has_cmd systemctl && [ -d /run/systemd/system ]; then
+        printf '%s\n' "systemd"
+      else
+        printf '%s\n' "none"
+      fi
+      ;;
+    darwin) printf '%s\n' "launchd" ;;
+    *) printf '%s\n' "none" ;;
+  esac
+  return 0
+}
+
+# lin_is_root —— 当前是否 root（0=是）
+lin_is_root() {
+  if [ "$(id -u)" = "0" ]; then
+    return 0
+  fi
+  return 1
+}
+
+# ---------- 路径与时间 ----------
+
+# lin_ts —— 时间戳（备份/收集目录名用）
+lin_ts() {
+  date +%Y%m%d%H%M%S
+}
+
+# lin_backup_root OUTVAR —— 备份根目录（默认 /var/backups/linuxtoolbox）
+lin_backup_root() {
+  local __tgt=${1:-} __d=""
+  if [ -z "$__tgt" ]; then
+    return "$SK_USAGE"
+  fi
+  __d=$(lin_conf BACKUP_DIR "/var/backups/linuxtoolbox")
+  printf -v "$__tgt" '%s' "$__d"
+  return 0
+}
+
+# lin_collect_root OUTVAR —— 收集产物根目录（默认 /var/tmp/linuxtoolbox）
+lin_collect_root() {
+  local __tgt=${1:-} __d=""
+  if [ -z "$__tgt" ]; then
+    return "$SK_USAGE"
+  fi
+  __d=$(lin_conf COLLECT_DIR "/var/tmp/linuxtoolbox")
+  printf -v "$__tgt" '%s' "$__d"
+  return 0
+}
+
+# lin_new_backup_dir OUTVAR [TAG] —— 建一个 <root>/<TAG>-<ts> 并把路径写进 OUTVAR
+lin_new_backup_dir() {
+  local __tgt=${1:-} __tag=${2:-backup} __root="" __dir=""
+  if [ -z "$__tgt" ]; then
+    return "$SK_USAGE"
+  fi
+  lin_backup_root __root
+  __dir="$__root/$__tag-$(lin_ts)"
+  fs_ensure_dir "$__dir" 700 || return "$SK_ERR"
+  printf -v "$__tgt" '%s' "$__dir"
+  return 0
+}
+
+# ---------- 检查项记账 ----------
+# 内部计数器以 LIN_CHK_ 前缀暴露，仅供 lin_check_* 自身读写；
+# 调用方只用 lin_check_begin / _ok / _warn / _fail / _skip / _end 这一组。
+
+lin_check_begin() {
+  local __title=${1:-检查}
+  LIN_CHK_OK=0
+  LIN_CHK_WARN=0
+  LIN_CHK_FAIL=0
+  LIN_CHK_SKIP=0
+  LIN_CHK_TITLE="$__title"
+  log_section "$__title"
+  return 0
+}
+
+# lin_check_note STATE TEXT —— 记一条并打印到 stdout（报告本身就是数据）
+lin_check_note() {
+  local __state=${1:-} __text=${2:-}
+  case "$__state" in
+    ok)
+      LIN_CHK_OK=$((${LIN_CHK_OK:-0} + 1))
+      printf '[%s] %s\n' "$LIN_ST_OK" "$__text"
+      ;;
+    warn)
+      LIN_CHK_WARN=$((${LIN_CHK_WARN:-0} + 1))
+      printf '[%s] %s\n' "$LIN_ST_WARN" "$__text"
+      ;;
+    fail)
+      LIN_CHK_FAIL=$((${LIN_CHK_FAIL:-0} + 1))
+      printf '[%s] %s\n' "$LIN_ST_FAIL" "$__text"
+      ;;
+    skip)
+      LIN_CHK_SKIP=$((${LIN_CHK_SKIP:-0} + 1))
+      printf '[%s] %s\n' "$LIN_ST_SKIP" "$__text"
+      ;;
+    *)
+      printf '[????] %s\n' "$__text"
+      ;;
+  esac
+  return 0
+}
+
+lin_check_ok() { lin_check_note ok "${1:-}"; }
+lin_check_warn() { lin_check_note warn "${1:-}"; }
+lin_check_fail() { lin_check_note fail "${1:-}"; }
+lin_check_skip() { lin_check_note skip "${1:-}"; }
+
+# lin_check_end —— 打印汇总行；有 FAIL 返回 SK_ERR，只有 WARN 返回 SK_OK
+# （告警不阻断巡检脚本的退出码语义：0=可接受，1=有故障需要处理）
+lin_check_end() {
+  printf '%s\n' "----- ${LIN_CHK_TITLE:-检查} 汇总: ok=${LIN_CHK_OK:-0} warn=${LIN_CHK_WARN:-0} fail=${LIN_CHK_FAIL:-0} skip=${LIN_CHK_SKIP:-0} -----"
+  if [ "${LIN_CHK_FAIL:-0}" -gt 0 ]; then
+    return "$SK_ERR"
+  fi
+  return 0
+}
+
+# lin_check_summary_json —— 把本轮检查结果以单行 JSON 输出（stdout）
+lin_check_summary_json() {
+  printf '{"title":"%s","ok":%s,"warn":%s,"fail":%s,"skip":%s}\n' \
+    "$(lin_json_escape "${LIN_CHK_TITLE:-}")" \
+    "${LIN_CHK_OK:-0}" "${LIN_CHK_WARN:-0}" \
+    "${LIN_CHK_FAIL:-0}" "${LIN_CHK_SKIP:-0}"
+  return 0
+}
+
+# ---------- 小工具 ----------
+
+# lin_json_escape STR —— JSON 字符串转义（只处理控制字符、反斜杠与引号）
+lin_json_escape() {
+  local __s=${1:-}
+  __s=$(printf '%s' "$__s" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n\t' '  ')
+  printf '%s' "$__s"
+}
+
+# lin_count_lines —— 从 stdin 数行数，空输入算 0
+lin_count_lines() {
+  local __n=0 __l=""
+  while IFS= read -r __l || [ -n "$__l" ]; do
+    __n=$((__n + 1))
+  done
+  printf '%s\n' "$__n"
+  return 0
+}
+
+# lin_is_number V —— 是十进制数字返回 0
+lin_is_number() {
+  case "${1:-}" in
+    '' | *[!0-9]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+# lin_tool_version CMD —— 工具版本号（各家参数不一致，逐个试）
+lin_tool_version() {
+  local __c=${1:-} __line=""
+  if [ -z "$__c" ] || ! os_has_cmd "$__c"; then
+    printf '\n'
+    return 1
+  fi
+  __line=$("$__c" --version 2>/dev/null | head -1)
+  if [ -z "$__line" ]; then
+    __line=$("$__c" -V 2>/dev/null | head -1)
+  fi
+  if [ -z "$__line" ]; then
+    __line=$("$__c" -v 2>/dev/null | head -1)
+  fi
+  printf '%s\n' "${__line:-?}"
+  return 0
+}
+
+# lin_percent_used MOUNTPOINT —— 磁盘已用百分比（整数）；取不到输出空
+lin_percent_used() {
+  local __mp=${1:-} __p=""
+  __p=$(df -P "$__mp" 2>/dev/null | awk 'NR==2 {gsub(/%/,"",$5); print $5}')
+  if lin_is_number "$__p"; then
+    printf '%s\n' "$__p"
+    return 0
+  fi
+  printf '\n'
+  return 1
+}
+
+# lin_human_size BYTES —— 人类可读大小
+lin_human_size() {
+  local __b=${1:-0} __u=0
+  lin_is_number "$__b" || __b=0
+  while [ "$__b" -ge 1024 ] && [ "$__u" -lt 4 ]; do
+    __b=$((__b / 1024))
+    __u=$((__u + 1))
+  done
+  case "$__u" in
+    0) printf '%sB\n' "$__b" ;;
+    1) printf '%sK\n' "$__b" ;;
+    2) printf '%sM\n' "$__b" ;;
+    3) printf '%sG\n' "$__b" ;;
+    *) printf '%sT\n' "$__b" ;;
+  esac
+  return 0
+}
+
+# lin_load_avg OUTVAR —— 1/5/15 分钟负载写入 OUTVAR（空格分隔）；取不到为空
+# 内部局部变量用 __lin_lavg_* 前缀：出参名与内部局部同名时 printf -v 会
+# 静默写回本函数作用域（shellkit 出参链陷阱），前缀能把它挡在名单外。
+lin_load_avg() {
+  local __tgt=${1:-} __lin_lavg_raw=""
+  if [ -z "$__tgt" ]; then
+    return "$SK_USAGE"
+  fi
+  __lin_lavg_raw=$(awk '{print $1" "$2" "$3}' /proc/loadavg 2>/dev/null || uptime | sed -n 's/.*load average[s]*: *//p' | tr ',' ' ')
+  printf -v "$__tgt" '%s' "$__lin_lavg_raw"
+  return 0
+}

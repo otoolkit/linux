@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+#
+# doctor 子命令：工具链与工程自检。不依赖外网也能跑。
+
+cmd_doctor() {
+  local __ok=0 __warn=0 __fail=0
+  cli_opt_init
+  cli_opts "$@" || return $?
+
+  log_section "环境自检"
+
+  # Bash 版本
+  if require_bash 3 2 >/dev/null 2>&1; then
+    printf '[ OK ] bash %s\n' "${BASH_VERSION:-unknown}"
+    __ok=$((__ok + 1))
+  else
+    printf '[FAIL] bash %s 太老，需要 3.2+\n' "${BASH_VERSION:-unknown}"
+    __fail=$((__fail + 1))
+  fi
+
+  # 系统概况
+  printf '[ OK ] %s / %s\n' "$(lin_distro)" "$(uname -sr 2>/dev/null || printf '?')"
+  printf '[ OK ] 服务管理器: %s\n' "$(lin_svc_manager)"
+
+  # 核心工具
+  # tar/awk 等是硬依赖；journalctl/nc 等只在特定命令用到，缺了算可选
+  local __t="" __hard="tar awk sed grep" __opt="ss netstat nc journalctl systemctl curl openssl jq shellcheck smartctl chage chronyc"
+  for __t in $__hard; do
+    if os_has_cmd "$__t"; then
+      printf '[ OK ] %s: %s\n' "$__t" "$(command -v "$__t")"
+      __ok=$((__ok + 1))
+    else
+      printf '[FAIL] %s 缺失（核心功能受影响）\n' "$__t"
+      __fail=$((__fail + 1))
+    fi
+  done
+  for __t in $__opt; do
+    if os_has_cmd "$__t"; then
+      printf '[ OK ] %s: %s\n' "$__t" "$(command -v "$__t")"
+      __ok=$((__ok + 1))
+    else
+      printf '[SKIP] %s: 未安装（相关功能会跳过）\n' "$__t"
+      __warn=$((__warn + 1))
+    fi
+  done
+
+  # 工程自带库
+  if [ -r "$APP_ROOT/vendor/shellkit/lib/bootstrap.sh" ]; then
+    printf '[ OK ] vendor/shellkit: %s\n' "$(tr -d '[:space:]' <"$APP_ROOT/vendor/shellkit/VERSION" 2>/dev/null || echo '?')"
+    __ok=$((__ok + 1))
+  else
+    printf '[FAIL] vendor/shellkit 缺失（离线不可用）\n'
+    __fail=$((__fail + 1))
+  fi
+
+  # 基础层与注册表
+  if [ "${LTB_API_VERSION:-0}" -ge 1 ] 2>/dev/null; then
+    printf '[ OK ] 基础层 API v%s，已注册命令 %s 个\n' "$LTB_API_VERSION" "${#LTB_REG_NAME[@]}"
+    __ok=$((__ok + 1))
+  else
+    printf '[FAIL] 基础层未加载（lib/bootstrap.sh）\n'
+    __fail=$((__fail + 1))
+  fi
+
+  local __ext=0 __i=0
+  while [ "$__i" -lt "${#LTB_REG_NAME[@]}" ]; do
+    case "${LTB_REG_ORIGIN[$__i]}" in
+      ext:*) __ext=$((__ext + 1)) ;;
+    esac
+    __i=$((__i + 1))
+  done
+  printf '[ OK ] 扩展: %s 个命令来自扩展\n' "$__ext"
+
+  # 命令依赖体检
+  local __miss=0
+  for __t in $(ltb_cmd_list); do
+    if ! ltb_cmd_ready "$__t" 2>/dev/null; then
+      __miss=$((__miss + 1))
+      printf '[WARN] %s 依赖不齐（linuxtoolbox extend doc / api 看 --requires）\n' "$__t"
+    fi
+  done
+  if [ "$__miss" -eq 0 ]; then
+    printf '[ OK ] 全部命令依赖满足\n'
+  fi
+
+  # 配置文件
+  if [ -f "$APP_CONF" ]; then
+    printf '[ OK ] 配置文件: %s\n' "$APP_CONF"
+  else
+    printf '[SKIP] 配置文件不存在（用默认值）: %s\n' "$APP_CONF"
+    printf '       可从 %s 复制\n' "$APP_ROOT/config.example"
+    __warn=$((__warn + 1))
+  fi
+
+  # 目录可写
+  local __d=""
+  for __d in "$(lin_conf BACKUP_DIR /var/backups/linuxtoolbox)" "$(lin_conf COLLECT_DIR /var/tmp/linuxtoolbox)"; do
+    if mkdir -p "$__d" 2>/dev/null && [ -w "$__d" ]; then
+      printf '[ OK ] 可写: %s\n' "$__d"
+      __ok=$((__ok + 1))
+    else
+      printf '[WARN] 不可写: %s（备份/收集会失败，改 config 或用 -o 指定目录）\n' "$__d"
+      __warn=$((__warn + 1))
+    fi
+  done
+
+  printf '%s\n' "----- 自检汇总: ok=${__ok} warn=${__warn} fail=${__fail} -----"
+  if [ "$__fail" -gt 0 ]; then
+    return "$SK_ERR"
+  fi
+  return 0
+}
+
+ltb_cmd doctor "工具链与工程自检" "doctor" \
+  --group "扩展与基础" --risk low

@@ -5,6 +5,10 @@
 [![shellkit](https://img.shields.io/badge/built%20on-shellkit-8A8A8A)](https://github.com/yi-nology/shellkit)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+**同族三件套**（同一套 shellkit 架构的离线运维工具，覆盖集群 / 主机 / 虚拟机）：
+
+[K8sToolbox](https://yi-nology.github.io/k8stoolbox/)（K8s 集群） · **[LinuxToolbox](https://yi-nology.github.io/linuxtoolbox/)**（Linux 主机 · 当前） · [vmToolbox](https://yi-nology.github.io/vmtoolbox/)（虚拟机）
+
 离线可用、可交互、可扩展的 **Linux 系统运维工具箱** —— 也可以被别的工程**当基础库引用**。
 
 一套 shell 覆盖**系统概况、健康巡检、磁盘分析与清理、进程与服务、网络诊断、日志排障、

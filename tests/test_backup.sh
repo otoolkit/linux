@@ -42,6 +42,20 @@ assert_exit_code 0 "$ENTRY" restore "$out" -C "$WORK/restore" --force
 printf 'tamper' >>"$out/backup.tar.gz"
 assert_exit_code 5 "$ENTRY" restore "$out" -C "$WORK/restore" --force
 
+# CASE: collect 现场打包（GNU tar 归档自噬回归 —— tar 必须在目录外打好再移入）
+rc=0
+out=$("$ENTRY" collect -o "$WORK/collect" 2>/dev/null) || rc=$?
+assert_eq "0" "$rc" "collect succeeds"
+assert_true test -f "$out/collect.tar.gz"
+assert_true test -f "$out/MANIFEST"
+# 包内含数据文件与 MANIFEST，且不含 collect.tar.gz 自身
+members=$(tar -tzf "$out/collect.tar.gz")
+assert_contains "$members" "00-system.txt" "archive has system info"
+assert_contains "$members" "MANIFEST" "archive has MANIFEST"
+case "$members" in
+  *collect.tar.gz*) _fail "archive must not contain itself" ;;
+esac
+
 # CASE: backup 拒绝不存在的源路径
 assert_exit_code 3 "$ENTRY" backup /definitely/not/here -o "$WORK/backups"
 

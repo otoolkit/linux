@@ -82,9 +82,15 @@ service_status() {
     return "$SK_PRECOND"
   fi
   printf '%-14s %s\n' "Unit" "$__name"
-  printf '%-14s %s\n' "Active" "$(systemctl is-active "$__name" 2>/dev/null || printf '?')"
-  printf '%-14s %s\n' "Enabled" "$(systemctl is-enabled "$__name" 2>/dev/null || printf '?')"
-  printf '%-14s %s\n' "MainPID" "$(systemctl show -p MainPID --value "$__name" 2>/dev/null || printf '?')"
+  # is-active/is-enabled 非 0 时也会先打印状态词（inactive/disabled），
+  # 用 `$(cmd || printf '?')` 会把 '?' 拼在状态词后面还带换行 —— 先捕获再兜底。
+  local __act="" __en="" __pid=""
+  __act=$(systemctl is-active "$__name" 2>/dev/null || true)
+  __en=$(systemctl is-enabled "$__name" 2>/dev/null || true)
+  __pid=$(systemctl show -p MainPID --value "$__name" 2>/dev/null || true)
+  printf '%-14s %s\n' "Active" "${__act:-?}"
+  printf '%-14s %s\n' "Enabled" "${__en:-?}"
+  printf '%-14s %s\n' "MainPID" "${__pid:-?}"
   local __since
   __since=$(systemctl show -p ActiveEnterTimestamp --value "$__name" 2>/dev/null || true)
   [ -n "$__since" ] && printf '%-14s %s\n' "Since" "$__since"

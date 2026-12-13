@@ -44,7 +44,7 @@ disk_df() {
     [ -z "$__line" ] && continue
     __mp=$(printf '%s\n' "$__line" | awk '{mp=""; for(i=6;i<=NF;i++) mp=mp (i>6?" ":"") $i; print mp}')
     case "$__mp" in
-      /proc/* | /sys/* | /dev | /dev/* | /run/* | /snap/* | /boot/efi) continue ;;
+      /proc/* | /sys/* | /dev | /dev/* | /run | /run/* | /snap/* | /boot/efi) continue ;;
       /private/var/run/com.apple.security.cryptexd/*) continue ;;
       /*) ;;
       *) continue ;;
@@ -122,14 +122,14 @@ disk_inode() {
   if [ "$(os_name)" = "darwin" ]; then
     __prog='{mp=""; for(i=9;i<=NF;i++) mp=mp (i>9?" ":"") $i
       if (mp !~ /^\//) next
-      if (mp ~ /^\/proc\/|^\/sys\/|^\/dev(\/|$)|^\/run\/|^\/snap\/|^\/boot\/efi/) next
+      if (mp ~ /^\/proc\/|^\/sys\/|^\/dev(\/|$)|^\/run(\/|$)|^\/snap\/|^\/boot\/efi/) next
       pct=$8; gsub(/%/,"",pct)
       state=(pct+0 >= '"$__warn"') ? "FULL" : "ok"
       printf "%-40s %10s %10s %5s%% %s\n", mp, $6, $7, pct, state}'
   else
     __prog='{mp=""; for(i=6;i<=NF;i++) mp=mp (i>6?" ":"") $i
       if (mp !~ /^\//) next
-      if (mp ~ /^\/proc\/|^\/sys\/|^\/dev(\/|$)|^\/run\/|^\/snap\/|^\/boot\/efi/) next
+      if (mp ~ /^\/proc\/|^\/sys\/|^\/dev(\/|$)|^\/run(\/|$)|^\/snap\/|^\/boot\/efi/) next
       pct=$5; gsub(/%/,"",pct)
       state=(pct+0 >= '"$__warn"') ? "FULL" : "ok"
       printf "%-40s %10s %10s %5s%% %s\n", mp, $3, $4, pct, state}'

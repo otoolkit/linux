@@ -92,7 +92,7 @@ ai_guide() {
   cat <<'EOF'
 
 ## WHAT
-Offline Linux ops toolbox. 27 subcommands: health inspection, disk/inode,
+Offline Linux ops toolbox. 29 subcommands: health inspection, disk/inode,
 process/service, network, logs, backup/restore, NTP, firewall, security audit,
 collect, cheat sheet. Interactive menu + REPL when run with no args.
 

@@ -95,7 +95,7 @@ health_disk() {
     [ -z "$__mp" ] && continue
     # 跳过伪文件系统、设备卷与 macOS 模拟器/cryptexd 挂载
     case "$__mp" in
-      /proc/* | /sys/* | /dev | /dev/* | /run/* | /snap/* | /boot/efi) continue ;;
+      /proc/* | /sys/* | /dev | /dev/* | /run | /run/* | /snap/* | /boot/efi) continue ;;
       /private/var/run/com.apple.security.cryptexd/*) continue ;;
     esac
     # 非绝对路径的行是 df 表头/解析残片（挂载点带空格时被 awk 切碎），跳过
@@ -316,7 +316,7 @@ health_inode() {
       __pct=$(printf '%s\n' "$__line" | awk '{gsub(/%/,"",$5); print $5}')
     fi
     case "$__mp" in
-      /proc/* | /sys/* | /dev | /dev/* | /run/* | /snap/* | /boot/efi) continue ;;
+      /proc/* | /sys/* | /dev | /dev/* | /run | /run/* | /snap/* | /boot/efi) continue ;;
       /private/var/run/com.apple.security.cryptexd/*) continue ;;
       /*) ;;
       *) continue ;;
@@ -479,6 +479,11 @@ health_fd() {
   read -r __used _ __max </proc/sys/fs/file-nr 2>/dev/null || true
   if ! lin_is_number "$__used" || ! lin_is_number "$__max" || [ "$__max" -eq 0 ]; then
     lin_check_skip "fd 检查: 读不到 file-nr"
+    return 0
+  fi
+  # 部分内核 file-max 是 INT64_MAX（等于无上限），算百分比没有意义
+  if [ "$__max" -gt 1000000000000 ]; then
+    lin_check_ok "fd 用量: ${__used}（max 无上限）"
     return 0
   fi
   __pct=$((100 * __used / __max))

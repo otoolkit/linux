@@ -164,7 +164,12 @@ audit_sshd() {
   done
 
   if [ -z "$__root" ] && [ -z "$__pw" ]; then
-    lin_check_skip "sshd 检查: 读不到 sshd_config（未安装或无权限）"
+    # 文件读到了但两项都是注释默认值 ≠ 读不到文件，提示要说清楚
+    if [ -r /etc/ssh/sshd_config ] || [ -d /etc/ssh/sshd_config.d ]; then
+      lin_check_skip "sshd: 配置存在，但未显式设置 PermitRootLogin/PasswordAuthentication"
+    else
+      lin_check_skip "sshd 检查: 读不到 sshd_config（未安装或无权限）"
+    fi
     return 0
   fi
 

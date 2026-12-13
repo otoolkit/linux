@@ -85,19 +85,28 @@ cmd_collect() {
     env | grep -E '^(PATH|HOME|SHELL|LANG|TZ)=' 2>/dev/null
   } >"$__dir/60-extra.txt" 2>&1 || true
 
-  local __tar="$__dir/collect.tar.gz"
-  if tar -czf "$__tar" -C "$__dir" --exclude='collect.tar.gz' . 2>/dev/null; then
-    :
-  else
-    # --exclude 是 GNU 扩展；BSD tar 不支持时先移走再打
-    mv "$__tar" "$__tar.part" 2>/dev/null || true
-    (cd "$__dir" && tar -czf "$__tar" --exclude collect.tar.gz . 2>/dev/null) || {
-      log_error "打包失败"
-      return "$SK_ERR"
-    }
-  fi
-
   printf 'time=%s\nhost=%s\n' "$(lin_ts)" "$(uname -n 2>/dev/null || printf '?')" >"$__dir/MANIFEST"
+
+  # tar 包最终要落在 __dir 里 —— 直接往里写会造成「归档文件在被归档目录里」
+  # 的自噬（GNU tar 报 file is the archive），--exclude 的模式又匹配不上
+  # ./collect.tar.gz。解法：先在目录外打好，再 mv 进去。
+  local __tar="$__dir/collect.tar.gz" __tmp=""
+  __tmp=$(mktemp "${TMPDIR:-/tmp}/ltb-collect.XXXXXX") || {
+    log_error "无法创建临时文件"
+    return "$SK_ERR"
+  }
+  rm -f "$__tmp" # mktemp 建的是空文件，tar 要自己创建它
+  if ! tar -czf "$__tmp" -C "$__dir" . 2>/dev/null; then
+    rm -f "$__tmp"
+    log_error "打包失败"
+    return "$SK_ERR"
+  fi
+  mv "$__tmp" "$__tar" || {
+    rm -f "$__tmp"
+    log_error "移动归档失败"
+    return "$SK_ERR"
+  }
+
   log_ok "收集完成: $__tar"
   printf '%s\n' "$__dir"
   return 0

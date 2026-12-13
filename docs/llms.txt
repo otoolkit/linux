@@ -1,6 +1,6 @@
 # linuxToolbox
 
-> 离线可用、可交互、可扩展的 Linux 运维工具箱。27 个子命令覆盖健康巡检、磁盘与 inode、进程服务、网络、日志、备份恢复、NTP、防火墙、安全基线、现场打包。stdout 只给数据，退出码即接口，Bash 3.2+。
+> 离线可用、可交互、可扩展的 Linux 运维工具箱。29 个子命令覆盖健康巡检、磁盘与 inode、进程服务、网络、日志、备份恢复、NTP、防火墙、安全基线、现场打包。stdout 只给数据，退出码即接口，Bash 3.2+。
 
 AI agent 从这里开始：下面的命令清单与输出契约是自足的，不需要再抓网页。人类文档见 https://yi-nology.github.io/linuxtoolbox/
 
@@ -12,7 +12,7 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 - `linuxtoolbox --completion bash` —— 补全脚本（含扩展命令）
 - `linuxtoolbox api` —— 嵌入用公开 API 文档（lin_* / ltb_* / 退出码 / 环境变量）
 
-## 命令（27）
+## 命令（29）
 
 系统信息：`sysinfo` `time`
 健康与排障：`health`（16 项巡检，支持 --json）

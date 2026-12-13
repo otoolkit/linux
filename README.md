@@ -8,9 +8,29 @@
 离线可用、可交互、可扩展的 **Linux 系统运维工具箱** —— 也可以被别的工程**当基础库引用**。
 
 一套 shell 覆盖**系统概况、健康巡检、磁盘分析与清理、进程与服务、网络诊断、日志排障、
-备份恢复、用户权限、现场信息打包、命令速查**，面向没有外网的机房与堡垒机环境。
+备份恢复、NTP 校时、防火墙、安全基线、用户权限、现场信息打包、命令速查**，
+面向没有外网的机房与堡垒机环境。
 用 [shellkit](https://github.com/yi-nology/shellkit) 装配：日志走 stderr、失败有固定退出码、
 写文件原子、Bash 3.2+ 兼容（macOS 自带 bash 直接跑）。
+
+## 安装
+
+```bash
+# 在线一键（拉最新 Release，校验 SHA256 后装到 ~/.local，无需 root）
+curl -fsSL https://raw.githubusercontent.com/yi-nology/linuxtoolbox/main/install.sh | bash
+
+# 本地 / 离线（克隆或拷贝仓库后）
+./install.sh
+
+# 自定义位置 / 非交互
+./install.sh --prefix /opt/linuxtoolbox --link-dir /usr/local/bin --yes
+
+# 卸载
+./install.sh --uninstall --yes
+```
+
+装完软链到 `~/.local/bin/linuxtoolbox`（不在 PATH 会提示怎么加）。
+`config` 在升级时保留；清理只删下载临时目录，绝不碰源码树。
 
 ## 三种用法
 

@@ -491,12 +491,24 @@ source=/data
 
     <div>
       <div class="step">
+        <div class="step-num">0</div>
+        <div class="step-body">
+          <h4>一键安装（在线）</h4>
+          <p>拉最新 Release，校验 SHA256 后装到 <code>~/.local</code>，无需 root；离线环境用下面的克隆方式。</p>
+          <pre><code>curl -fsSL https://raw.githubusercontent.com/yi-nology/linuxtoolbox/main/install.sh | bash
+
+<span class="c"># 卸载</span>
+./install.sh --uninstall --yes</code></pre>
+        </div>
+      </div>
+      <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h4>克隆</h4>
+          <h4>克隆（离线）</h4>
           <p>vendor/shellkit 已随仓库带上，克隆即可用。</p>
           <pre><code>git clone https://github.com/yi-nology/linuxtoolbox.git
-cd linuxtoolbox</code></pre>
+cd linuxtoolbox
+./install.sh            <span class="c"># 或直接 ./bin/linuxtoolbox</span></code></pre>
         </div>
       </div>
       <div class="step">

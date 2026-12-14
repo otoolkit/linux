@@ -139,6 +139,14 @@ CentOS/Rocky/Alma、OpenCloudOS、AliOS(alinux·anolis)、UOS 统信、Kylin 麒
 | `SHELLKIT_COLOR` | `always`/`never` 强制彩色开关（默认自动跟 TTY） |
 | `SHELLKIT_LOG_FORMAT` | `json` 时日志变单行 JSON（采集器用） |
 
+## 与 shellkit 的关系
+
+能力层深度复用 shellkit 原语（os_sha256 / os_is_root / os_release_field /
+os_distro_id / str_trim / str_lower / net_download / archive_extract /
+ver_cmp / lock / validate_* / http_github_*），本仓只补 Linux 领域逻辑。
+发现的上游问题已提 issue（yi-nology/shellkit #192–#195）：os_pkg_manager
+覆盖不全、cli_opt 参数位歧义、http_github_* 退出码语义、日志轮转缺失。
+
 ## 链接
 
 - 网站：https://yi-nology.github.io/linuxtoolbox/

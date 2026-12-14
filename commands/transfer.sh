@@ -80,15 +80,9 @@ _transfer_parse() {
   return 0
 }
 
-# _transfer_sha FILE —— 本机 sha256
+# _transfer_sha FILE —— 本机 sha256（shellkit os_sha256）
 _transfer_sha() {
-  if os_has_cmd shasum; then
-    shasum -a 256 "$1" 2>/dev/null | awk '{print $1}'
-  elif os_has_cmd sha256sum; then
-    sha256sum "$1" 2>/dev/null | awk '{print $1}'
-  else
-    printf ''
-  fi
+  os_sha256 "$1" 2>/dev/null || printf ''
 }
 
 # _transfer_sha_remote HOST SSH_OPTS PATH —— 远端 sha256（两套命令都试）

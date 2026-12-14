@@ -49,7 +49,7 @@ distro_show() {
   printf '%-14s %s\n' "Kernel" "$(uname -sr 2>/dev/null || printf '?')"
   printf '%-14s %s\n' "PkgMgr" "${__be:-none}"
   printf '%-14s %s\n' "SvcMgr" "$(lin_svc_manager)"
-  printf '%-14s %s\n' "Firewall" "$(firewall_backend 2>/dev/null || printf 'none detected')"
+  printf '%-14s %s\n' "Firewall" "$(distro_firewall_value)"
   distro_security_line
   printf '%-14s %s\n' "TimeSync" "$(distro_timesync)"
   return 0
@@ -72,7 +72,7 @@ distro_json() {
     "$(lin_json_escape "$(uname -sr 2>/dev/null || printf '?')")" \
     "$(lin_json_escape "${__be:-none}")" \
     "$(lin_json_escape "$(lin_svc_manager)")" \
-    "$(lin_json_escape "$(__fwv=$(firewall_backend 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'); printf '%s' "${__fwv:-none}")")" \
+    "$(lin_json_escape "$(distro_firewall_value)")" \
     "$(lin_json_escape "$(distro_security_status)")" \
     "$(lin_json_escape "$(distro_timesync)")"
   return 0
@@ -80,29 +80,39 @@ distro_json() {
 
 # distro_security_status —— 安全模块一句话状态
 distro_security_status() {
-  local __out=""
+  local __sec=""
   if os_has_cmd getenforce; then
-    __out="selinux=$(getenforce 2>/dev/null || printf '?')"
+    __sec="selinux=$(getenforce 2>/dev/null || printf '?')"
   fi
   if os_has_cmd aa-enabled && aa-enabled >/dev/null 2>&1; then
-    __out="$__out apparmor=on"
+    __sec="$__sec apparmor=on"
   elif [ -r /sys/module/apparmor/parameters/enabled ]; then
     case "$(cat /sys/module/apparmor/parameters/enabled 2>/dev/null)" in
-      Y*) __out="$__out apparmor=on" ;;
+      Y*) __sec="$__sec apparmor=on" ;;
     esac
   fi
   if os_has_cmd kysec_status; then
-    __out="$__out kysec=$(kysec_status 2>/dev/null | awk 'NR==1 {print $NF}')"
+    __sec="$__sec kysec=$(kysec_status 2>/dev/null | awk 'NR==1 {print $NF}')"
   fi
   if [ -r /sys/kernel/security/lockdown ]; then
     case "$(cat /sys/kernel/security/lockdown 2>/dev/null)" in
       *"[none]"*) ;;
-      *"[integrity]"*) __out="$__out lockdown=integrity" ;;
-      *"[confidentiality]"*) __out="$__out lockdown=confidentiality" ;;
+      *"[integrity]"*) __sec="$__sec lockdown=integrity" ;;
+      *"[confidentiality]"*) __sec="$__sec lockdown=confidentiality" ;;
     esac
   fi
-  __out=$(printf '%s' "${__out:-none}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
-  printf '%s' "$__out"
+  __sec="${__sec:-none}"
+  str_trim __sec 2>/dev/null || true
+  printf '%s' "$__sec"
+  return 0
+}
+
+# distro_firewall_value —— 防火墙后端（trim + none 兜底）
+distro_firewall_value() {
+  local __fw=""
+  __fw=$(firewall_backend 2>/dev/null) || __fw=""
+  str_trim __fw 2>/dev/null || true
+  printf '%s' "${__fw:-none}"
   return 0
 }
 

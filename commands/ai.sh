@@ -163,6 +163,13 @@ self upgrade       linuxtoolbox update check        # run 更新；--from 离线
   cross-host copy    linuxtoolbox transfer push ./f user@host:/tmp/f  # 双端 sha256 校验
   apply gathered     linuxtoolbox apply <bundle> --item ntp --yes  # 默认 dry-run
 
+## BUILT ON SHELLKIT
+Core primitives delegate to shellkit (os_sha256, os_is_root, os_release_field,
+os_distro_id, str_trim, str_lower, net_download, archive_extract, ver_cmp,
+lock_acquire, validate_*, http_github_*). Known upstream gaps are tracked in
+yi-nology/shellkit issues #192-#195 (pkg manager coverage, cli_opt positional
+ambiguity, http exit codes, log rotation).
+
 ## DISTRO SUPPORT
 `linuxtoolbox distro --json` returns {pretty,id,id_like,family,variant,kernel,
 pkg,svc,firewall,security,timesync}. Covers Ubuntu/CentOS/OpenCloudOS/AliOS/

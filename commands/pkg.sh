@@ -24,6 +24,8 @@ cmd_pkg() {
 }
 
 # pkg_backend —— 包管理器名（stdout；没有则空）
+# 保留本地探测表而非直接用 os_pkg_manager：shellkit 版不认 pacman/brew
+# 且 dnf 优先于 apt-get（多管理器并存时会误判）——已提上游 issue #192。
 pkg_backend() {
   local __c=""
   for __c in apt-get dnf yum apk pacman zypper brew; do

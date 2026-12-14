@@ -35,11 +35,7 @@ cmd_restore() {
   if [ -f "$__manifest" ]; then
     __expect=$(awk -F= '/^sha256=/ {print $2}' "$__manifest" | awk 'NR==1')
     if [ -n "$__expect" ]; then
-      if os_has_cmd shasum; then
-        __actual=$(shasum -a 256 "$__tar" | awk '{print $1}')
-      elif os_has_cmd sha256sum; then
-        __actual=$(sha256sum "$__tar" | awk '{print $1}')
-      fi
+      __actual=$(os_sha256 "$__tar" 2>/dev/null || true)
       if [ -n "$__actual" ] && [ "$__actual" != "$__expect" ]; then
         log_error "sha256 校验失败（预期 ${__expect}，实际 ${__actual}）"
         return 5

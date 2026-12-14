@@ -126,14 +126,11 @@ apply_verify_manifest() {
     __want=$(printf '%s\n' "$__line" | awk '{print $1}')
     __f=$(printf '%s\n' "$__line" | awk '{print $2}')
     [ -f "$__dir/$__f" ] || continue
-    if os_has_cmd shasum; then
-      __got=$(shasum -a 256 "$__dir/$__f" | awk '{print $1}')
-    elif os_has_cmd sha256sum; then
-      __got=$(sha256sum "$__dir/$__f" | awk '{print $1}')
-    else
+    if ! __got=$(os_sha256 "$__dir/$__f" 2>/dev/null); then
       log_warn "无 sha256 工具，跳过清单校验"
       return 0
     fi
+    [ -n "$__got" ] || continue
     if [ "$__got" != "$__want" ]; then
       log_error "采集包校验失败: ${__f}（期望 ${__want}，实际 ${__got}）"
       __bad=1

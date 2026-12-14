@@ -38,7 +38,7 @@ cmd_backup() {
     return "$SK_PRECOND"
   fi
 
-  local __dir="" __tar="" __manifest="" __src="" __rc=0
+  local __dir="" __tar="" __manifest="" __src="" __rc=0 __sum=""
   if [ -n "$__outdir" ]; then
     __dir="$__outdir/$(lin_ts)"
     fs_ensure_dir "$__dir" 700 || return "$SK_ERR"
@@ -86,11 +86,8 @@ cmd_backup() {
     printf 'time=%s\n' "$(lin_ts)"
     printf 'host=%s\n' "$(uname -n 2>/dev/null || printf '?')"
     printf 'tar=%s\n' "$(basename "$__tar")"
-    if os_has_cmd shasum; then
-      printf 'sha256=%s\n' "$(shasum -a 256 "$__tar" | awk '{print $1}')"
-    elif os_has_cmd sha256sum; then
-      printf 'sha256=%s\n' "$(sha256sum "$__tar" | awk '{print $1}')"
-    fi
+    __sum=$(os_sha256 "$__tar" 2>/dev/null || true)
+    [ -n "$__sum" ] && printf 'sha256=%s\n' "$__sum"
     for __src in "${SK_OPTS_LEFT[@]}"; do
       printf 'source=%s\n' "$__src"
     done

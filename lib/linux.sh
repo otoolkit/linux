@@ -56,18 +56,15 @@ lin_os() {
 
 # _lin_osr_field KEY —— 从 os-release 取一个字段
 _lin_osr_field() {
-  local __key=${1:-} __file="${LTB_OS_RELEASE:-/etc/os-release}" __val=""
-  [ -r "$__file" ] || return 1
-  __val=$(sed -n "s/^${__key}=//p" "$__file" 2>/dev/null | head -1 | sed -e 's/^"//' -e 's/"$//')
-  [ -n "$__val" ] || return 1
-  printf '%s' "$__val"
-  return 0
+  # shellkit 的 os_release_field 做同一件事（KEY [FILE]）；LTB_OS_RELEASE 注入测试 fixture
+  os_release_field "${1:-}" "${LTB_OS_RELEASE:-}"
 }
 
 # lin_distro_id —— 发行版 ID（小写；未知为空）
 lin_distro_id() {
+  # shellkit 的 os_distro_id 读同名字段并小写化；文件路径可注入（测试 fixture）
   local __id=""
-  __id=$(_lin_osr_field ID 2>/dev/null) || __id=""
+  __id=$(os_distro_id "${LTB_OS_RELEASE:-}" 2>/dev/null) || __id=""
   if [ -z "$__id" ]; then
     # 老系统兜底：/etc/*-release 里的特征文件
     if [ -f /etc/redhat-release ]; then
@@ -76,7 +73,7 @@ lin_distro_id() {
       __id="debian"
     fi
   fi
-  printf '%s\n' "$__id" | tr 'A-Z' 'a-z'
+  printf '%s\n' "$__id"
   return 0
 }
 
@@ -84,7 +81,8 @@ lin_distro_id() {
 lin_distro_like() {
   local __like=""
   __like=$(_lin_osr_field ID_LIKE 2>/dev/null) || __like=""
-  printf '%s\n' "$__like" | tr 'A-Z' 'a-z'
+  str_lower __like 2>/dev/null || true # 冲保留名时不炸，值保持原样
+  printf '%s\n' "$__like"
   return 0
 }
 
@@ -199,11 +197,9 @@ lin_svc_manager() {
 }
 
 # lin_is_root —— 当前是否 root（0=是）
+# 直接复用 shellkit 的 os_is_root；保留名字是 API 兼容
 lin_is_root() {
-  if [ "$(id -u)" = "0" ]; then
-    return 0
-  fi
-  return 1
+  os_is_root
 }
 
 # _lin_is_tty —— stdin 是不是终端；测试里可 stub 掉来验证提示路径

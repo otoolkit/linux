@@ -67,11 +67,8 @@ cmd_gather() {
     printf 'linuxtoolbox=%s\n' "${SK_VERSION:-dev}"
     printf '\n# files (sha256  path)\n'
     (cd "$__dir" && find . -type f ! -name MANIFEST ! -name bundle.tar.gz 2>/dev/null | sort | while IFS= read -r __f; do
-      if os_has_cmd shasum; then
-        shasum -a 256 "$__f" 2>/dev/null | awk '{print $1, $2}'
-      elif os_has_cmd sha256sum; then
-        sha256sum "$__f" 2>/dev/null | awk '{print $1, $2}'
-      fi
+      __h=$(os_sha256 "$__f" 2>/dev/null || true)
+      [ -n "$__h" ] && printf '%s %s\n' "$__h" "$__f"
     done)
   } >"$__dir/MANIFEST"
 

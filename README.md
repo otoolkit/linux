@@ -68,8 +68,8 @@ lin_check_end
 分层自下而上，每层只认下一层的接口：
 
 ```
-vendor/shellkit        通用 Bash 能力（日志/配置/原子写/重试/锁/CLI 框架）
-   ↑
+shellkit               通用 Bash 能力（日志/配置/原子写/重试/锁/CLI 框架）
+   ↑ 落点由 lib/find_shellkit.sh 查找（见下「共享一份 shellkit」）
 lib/bootstrap.sh       ★ 基础层入口（别人引用的就是这层）
   ├─ lib/linux.sh        Linux 领域 API（配置、巡检记账、系统探测、路径约定）
   └─ lib/registry.sh     命令元数据（分组 / 依赖工具 / 风险等级 / 来源）
@@ -88,6 +88,30 @@ ext/*.sh               扩展（与内置命令同权）
 - **元数据驱动的交互**：分组、依赖、风险全部来自注册表，加命令不用改菜单
 - **默认安全**：`clean` 默认 dry-run，`restore` 默认拒绝覆盖，高危动作交互中默认拒绝
 - **离线优先**：零外网依赖，测试用真实二进制跑，不 mock
+
+## 共享一份 shellkit（多工程组装）
+
+同族多个 toolbox 可以组装进同一个新工程，**只需要一份 shellkit**。
+查找链（先命中先用，见 `lib/find_shellkit.sh`）：
+
+1. `$SHELLKIT_DIR` —— 显式指定
+2. `<项目>/../vendor/shellkit` —— 组装根共享副本
+3. `<项目>/../shellkit` —— 开发时同级检出
+4. `<项目>/vendor/shellkit` —— 工程自带副本（独立发布 / 离线）
+5. `$PROJECT_HOME/vendor/shellkit` / `~/.local/share/shellkit` / `/usr/local/share/shellkit`
+
+组装布局：
+
+```
+newproject/
+  vendor/shellkit/      ← 全局只留这一份
+  linuxtoolbox/         ← 可以剥掉自带的 vendor/
+  k8stoolbox/
+  vmtoolbox/
+```
+
+同一 bash 进程里 source 多个工程的 `bootstrap.sh` 是安全的：`load_shellkit`
+有加载守卫，第二次不会再 source shellkit，也就不会冲掉先注册的子命令。
 
 ## 命令一览
 
@@ -164,8 +188,10 @@ linuxtoolbox embed to /path/to/other-project
 . vendor/linuxtoolbox/lib/bootstrap.sh
 ```
 
-只拷基础层（`lib/` + `vendor/shellkit` + `VERSION` + `API.md`），
-不拷 commands/tests/ext —— 应用层让对方自己长。公开 API 见 `linuxtoolbox api`。
+只拷基础层（`lib/` + `VERSION` + `API.md`），不拷 commands/tests/ext ——
+应用层让对方自己长。`vendor/shellkit` 有就一并拷（副本可独立跑）；
+没有也能嵌出，对方靠 `lib/find_shellkit.sh` 的查找链用共享 shellkit。
+公开 API 见 `linuxtoolbox api`。
 
 ## 发行版支持
 

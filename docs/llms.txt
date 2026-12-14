@@ -148,6 +148,12 @@ ver_cmp / lock / validate_* / http_github_*），本仓只补 Linux 领域逻辑
 os_pkg_manager 覆盖 pacman/brew、cli_opt 数字第三参、http_github_*
 退出码语义（SK_NET=4）、SHELLKIT_LOG_FILE 日期模板、release.sh 路径比较。
 
+shellkit 落点由 `lib/find_shellkit.sh` 查找（先命中先用）：
+`$SHELLKIT_DIR` → `<项目>/../vendor/shellkit`（组装根共享）→
+`<项目>/../shellkit`（同级检出）→ `<项目>/vendor/shellkit`（自带）→
+用户 / 系统安装。同族多个 toolbox 组装进一个新工程时只留一份 shellkit；
+同一 bash 进程里 source 多个 bootstrap 是安全的（`load_shellkit` 只载一次）。
+
 ## 链接
 
 - 网站：https://yi-nology.github.io/linuxtoolbox/

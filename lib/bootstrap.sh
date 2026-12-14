@@ -10,7 +10,9 @@
 #     lin_check_begin "巡检"; lin_check_ok "ok"; lin_check_end
 #
 # 分层（由下往上）：
-#   vendor/shellkit   通用 Bash 能力（日志/配置/原子写/重试/锁/CLI 框架）
+#   shellkit          通用 Bash 能力（日志/配置/原子写/重试/锁/CLI 框架）
+#                     落点由 lib/find_shellkit.sh 查找：自带 vendor / 组装根
+#                     共享副本 / 同级检出 / 用户·系统安装，任选其一
 #   lib/linux.sh      Linux 领域 API（配置、检查记账、系统探测、路径约定）
 #   lib/registry.sh   命令元数据（分组/依赖/风险），给交互与扩展用
 #   ---- 以上是基础层，被引用时就是这些 ----
@@ -45,16 +47,11 @@ export LTB_HOME
 LTB_API_VERSION=1
 export LTB_API_VERSION
 
-# ---- 依赖：shellkit 库（优先工程自带副本）----
-if [ -r "$LTB_ROOT/vendor/shellkit/lib/bootstrap.sh" ]; then
-  # shellcheck disable=SC1091
-  . "$LTB_ROOT/vendor/shellkit/lib/bootstrap.sh"
-elif [ -r "$LTB_HOME/vendor/shellkit/lib/bootstrap.sh" ]; then
-  # shellcheck disable=SC1091
-  . "$LTB_HOME/vendor/shellkit/lib/bootstrap.sh"
-else
-  printf '[ERROR] LinuxToolbox: 找不到 vendor/shellkit（%s）\n' "$LTB_ROOT" >&2
-  printf '        嵌入到别的工程时请连 vendor/ 一起拷，或先执行 linuxtoolbox embed\n' >&2
+# ---- 依赖：shellkit（查找链 + 进程内只载一次，见 lib/find_shellkit.sh）----
+# shellcheck disable=SC1091
+. "$LTB_ROOT/lib/find_shellkit.sh"
+# shellcheck disable=SC1091
+if ! load_shellkit "$LTB_ROOT" "$LTB_HOME"; then
   return 3 2>/dev/null || exit 3
 fi
 

@@ -44,12 +44,14 @@ cmd_doctor() {
     fi
   done
 
-  # 工程自带库
-  if [ -r "$APP_ROOT/vendor/shellkit/lib/bootstrap.sh" ]; then
-    printf '[ OK ] vendor/shellkit: %s\n' "$(tr -d '[:space:]' <"$APP_ROOT/vendor/shellkit/VERSION" 2>/dev/null || echo '?')"
+  # shellkit 库（自带 vendor 或查找链命中的共享副本）
+  if [ -n "${SHELLKIT_ROOT:-}" ] && [ -r "$SHELLKIT_ROOT/lib/bootstrap.sh" ]; then
+    printf '[ OK ] shellkit: %s (%s)\n' \
+      "$(tr -d '[:space:]' <"$SHELLKIT_ROOT/VERSION" 2>/dev/null || echo '?')" \
+      "$SHELLKIT_ROOT"
     __ok=$((__ok + 1))
   else
-    printf '[FAIL] vendor/shellkit 缺失（离线不可用）\n'
+    printf '[FAIL] shellkit 缺失（SHELLKIT_DIR / vendor / 组装根共享副本都没有）\n'
     __fail=$((__fail + 1))
   fi
 

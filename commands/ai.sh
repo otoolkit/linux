@@ -199,6 +199,10 @@ Then it appears in help, completion, menu, and ai commands automatically.
   . <target>/vendor/linuxtoolbox/lib/bootstrap.sh
   # gives lin_* (conf/check ledger/probes) + ltb_* (registry) + shellkit (log/fs/run/ask)
   # full API: linuxtoolbox api
+  # shellkit is resolved by lib/find_shellkit.sh: $SHELLKIT_DIR →
+  #   ../vendor/shellkit (assembly root) → ../shellkit → vendor/shellkit →
+  #   user/system install. Multiple toolboxes may share ONE shellkit; load_shellkit
+  #   sources it at most once per process so command registries survive.
 EOF
   return 0
 }

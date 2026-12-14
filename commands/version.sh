@@ -6,7 +6,7 @@ cmd_version() {
   printf 'linuxtoolbox %s (api v%s, shellkit %s)\n' \
     "${SK_VERSION:-dev}" \
     "$LTB_API_VERSION" \
-    "$(tr -d '[:space:]' <"$LTB_ROOT/vendor/shellkit/VERSION" 2>/dev/null || printf 'dev')"
+    "$(tr -d '[:space:]' <"${SHELLKIT_ROOT:-$LTB_ROOT/vendor/shellkit}/VERSION" 2>/dev/null || printf 'dev')"
   return "$SK_OK"
 }
 

@@ -393,7 +393,7 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><b>31</b><span>子命令</span></div>
+      <div class="stat"><b>34</b><span>子命令</span></div>
       <div class="stat"><b>16</b><span>巡检项</span></div>
       <div class="stat"><b>10</b><span>测试文件</span></div>
       <div class="stat"><b>0</b><span>外部依赖</span></div>
@@ -675,7 +675,7 @@ linuxtoolbox --completion bash &gt; /etc/bash_completion.d/linuxtoolbox</div>
   <section id="commands">
     <div class="sec-head reveal">
       <div class="sec-num">05 — commands</div>
-      <h2 class="sec-title">31 条命令，按场景分组</h2>
+      <h2 class="sec-title">34 条命令，按场景分组</h2>
       <p class="sec-sub">搜索或点分组筛选。风险等级驱动交互确认策略——high 默认拒绝，clean 默认 dry-run。</p>
     </div>
 
@@ -724,6 +724,9 @@ linuxtoolbox --completion bash &gt; /etc/bash_completion.d/linuxtoolbox</div>
           <tr data-group="软件与内核"><td>软件与内核</td><td><code>pkg</code></td><td>软件包概览与待升级（apt/dnf/yum/apk/pacman/brew）</td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="软件与内核"><td>软件与内核</td><td><code>sysctl</code></td><td>关键内核参数速览与调整（set 仅运行时）</td><td><span class="tag tag-mid">medium</span></td></tr>
           <tr data-group="收集与工具"><td>收集与工具</td><td><code>collect</code></td><td>现场诊断信息打包（离线排障）</td><td><span class="tag tag-low">low</span></td></tr>
+          <tr data-group="收集与工具"><td>收集与工具</td><td><code>gather</code></td><td>采集主机/软件/NTP/网络/sysctl 配置，导出 bundle</td><td><span class="tag tag-low">low</span></td></tr>
+          <tr data-group="收集与工具"><td>收集与工具</td><td><code>transfer</code></td><td>跨主机传输（scp + 双端 sha256 校验）</td><td><span class="tag tag-mid">medium</span></td></tr>
+          <tr data-group="收集与工具"><td>收集与工具</td><td><code>apply</code></td><td>导入采集包并应用配置（默认 dry-run）</td><td><span class="tag tag-high">high</span></td></tr>
           <tr data-group="收集与工具"><td>收集与工具</td><td><code>cheat</code></td><td>离线命令速查（10 个主题）</td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="扩展与基础"><td>扩展与基础</td><td><code>doctor</code></td><td>工具链与工程自检</td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="扩展与基础"><td>扩展与基础</td><td><code>extend</code></td><td>扩展管理（list / path / new / doc）</td><td><span class="tag tag-low">low</span></td></tr>
@@ -809,7 +812,7 @@ lin_check_end</code></pre>
 <span class="layer">lib/interactive.sh</span>   <span class="note">交互前端（菜单 + REPL，元数据驱动）</span>
 <span class="arr">        ↑</span>
 <span class="layer">bin/linuxtoolbox</span>     <span class="note">入口：直接执行 / 交互 / 补全</span>
-<span class="layer">commands/*.sh</span>        <span class="note">30 条内置命令，末尾 ltb_cmd 注册</span>
+<span class="layer">commands/*.sh</span>        <span class="note">33 条内置命令，末尾 ltb_cmd 注册</span>
 <span class="layer">ext/*.sh</span>             <span class="note">扩展（自动发现，与内置同权）</span>
       </div>
 
@@ -861,6 +864,10 @@ lint=0</div>
           <div style="font-weight:700; font-size:16px; margin-bottom:6px;">vmToolbox</div>
           <div style="font-size:13.5px; color:var(--fg2); line-height:1.55;">虚拟机生命周期 · 快照 · 迁移 · 巡检</div>
         </a>
+        <a class="fam-card" href="https://yi-nology.github.io/imgtoolbox/" style="">
+          <div style="font-weight:700; font-size:16px; margin-bottom:6px;">imgToolbox</div>
+          <div style="font-size:13.5px; color:var(--fg2); line-height:1.55;">镜像改名 · 导入导出 · 批量操作 · 仓库管理</div>
+        </a>
       </div>
     </div>
   </section>
@@ -891,6 +898,7 @@ lint=0</div>
         <h5>同族项目</h5>
         <a href="https://yi-nology.github.io/k8stoolbox/">K8sToolbox</a>（K8s 运维）
         <a href="https://yi-nology.github.io/vmtoolbox/">vmToolbox</a>（虚拟机运维）
+        <a href="https://yi-nology.github.io/imgtoolbox/">imgToolbox</a>（镜像管理）
         <a href="https://github.com/yi-nology">yi-nology</a>
       </div>
     </div>

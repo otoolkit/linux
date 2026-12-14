@@ -122,6 +122,9 @@ ext/*.sh               扩展（与内置命令同权）
 | 扩展与基础 | `ai` | AI agent 接口（guide / commands / recipes） |
 | 扩展与基础 | `update` | 自升级（check 查版本 / run 就地更新，离线 `--from`） |
 | 健康与排障 | `watch` | 巡检循环：health/audit 定时体检（`--count`/`--json`/`--fail-fast`） |
+| 收集与工具 | `gather` | 采集主机信息/软件清单/NTP/网络/sysctl 配置，导出 bundle.tar.gz |
+| 收集与工具 | `transfer` | 跨主机传输（scp + 双端 sha256 校验，push/pull/relay） |
+| 收集与工具 | `apply` | 导入采集包并应用配置（默认 dry-run，`--yes` 才写） |
 
 ## 扩展：别人可以往你身上加命令
 

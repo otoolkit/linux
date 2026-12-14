@@ -74,7 +74,7 @@ expiry_user() {
     __rec=$(awk -F: -v u="$__name" '$1 == u {print $3, $4, $5}' /etc/shadow 2>/dev/null)
     if [ -n "$__rec" ]; then
       # shellcheck disable=SC2086
-      set -- $__rec
+      set -- ${__rec}
       printf '%-24s %s\n' "Last change (days)" "${1:-?}"
       printf '%-24s %s\n' "Min days" "${2:-?}"
       printf '%-24s %s\n' "Max days" "${3:-?}"

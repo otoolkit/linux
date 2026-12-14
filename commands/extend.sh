@@ -105,7 +105,7 @@ extend_template() {
   cat <<EOF
 #!/usr/bin/env bash
 #
-# LinuxToolbox 扩展: $__name
+# LinuxToolbox 扩展: ${__name}
 # 放进扩展目录即自动加载（见 linuxtoolbox extend path）。
 #
 # 可用的基础层 API（挑常用的）：

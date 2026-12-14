@@ -141,7 +141,7 @@ audit_suid() {
   __n=$(printf '%s\n' "$__all" | lin_count_lines)
   __list=$(printf '%s\n' "$__all" | awk 'NR<=30')
   if [ "$__n" -gt 40 ]; then
-    lin_check_warn "SUID/SGID 文件偏多: $__n（审计清单前 30 个）"
+    lin_check_warn "SUID/SGID 文件偏多: ${__n}（审计清单前 30 个）"
   else
     lin_check_ok "SUID/SGID 文件: $__n 个"
   fi

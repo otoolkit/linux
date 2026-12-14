@@ -42,7 +42,7 @@ export SK_VERSION
 # ---- 操作留痕（步骤日志 + 审计 JSONL；失败不影响主功能）----
 app_conf_load 2>/dev/null || true
 lin_log_init || true
-__ltb_t0=$SECONDS
+__ltb_t0=${SECONDS}
 
 # ---- 入口分派：交互 / 补全 / 直接执行 ----
 

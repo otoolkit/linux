@@ -1,6 +1,6 @@
 # linuxToolbox
 
-> 离线可用、可交互、可扩展的 Linux 运维工具箱。31 个子命令覆盖健康巡检、磁盘与 inode、进程服务、网络、日志、备份恢复、NTP、防火墙、安全基线、现场打包。stdout 只给数据，退出码即接口，Bash 3.2+。
+> 离线可用、可交互、可扩展的 Linux 运维工具箱。34 个子命令覆盖健康巡检、磁盘与 inode、进程服务、网络、日志、备份恢复、NTP、防火墙、安全基线、现场打包。stdout 只给数据，退出码即接口，Bash 3.2+。
 
 AI agent 从这里开始：下面的命令清单与输出契约是自足的，不需要再抓网页。人类文档见 https://yi-nology.github.io/linuxtoolbox/
 
@@ -12,7 +12,7 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 - `linuxtoolbox --completion bash` —— 补全脚本（含扩展命令）
 - `linuxtoolbox api` —— 嵌入用公开 API 文档（lin_* / ltb_* / 退出码 / 环境变量）
 
-## 命令（31）
+## 命令（34）
 
 系统信息：`sysinfo` `time`
 健康与排障：`health`（16 项巡检，支持 --json）
@@ -23,7 +23,7 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 备份与恢复：`backup` `restore`（sha256 校验）
 安全与权限：`user` `firewall` `expiry` `audit`（安全基线，支持 --json）
 软件与内核：`pkg` `sysctl`
-收集与工具：`collect` `cheat`
+收集与工具：`collect` `gather` `apply` `transfer` `cheat`
 扩展与基础：`doctor` `extend` `embed` `update` `api` `version` `ai` + 示例扩展 `hello`
 健康与排障补充：`watch`（health/audit 定时巡检循环）
 
@@ -91,6 +91,9 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
     机器体检        linuxtoolbox health all --json
     定时巡检        linuxtoolbox watch health --interval 60 --count 10 --json
     查操作审计      linuxtoolbox logs ops -n 50 -d 7   # JSONL，谁干了什么
+    采集配置        linuxtoolbox gather all -o /tmp     # 主机/软件/NTP/网络/sysctl + bundle.tar.gz
+    跨主机传输      linuxtoolbox transfer push ./b.tar.gz user@host:/tmp/   # 双端 sha256 校验
+    应用配置        linuxtoolbox apply /tmp/gather-xxx --item ntp --yes     # 默认 dry-run
     自升级          linuxtoolbox update run            # check 查版本；--from 离线包
     安全基线        linuxtoolbox audit --json
     一屏概况        linuxtoolbox sysinfo --json

@@ -101,7 +101,7 @@ logs_ops() {
   local __n=${1:-50} __days=${2:-1} __dir="${LTB_LOG_DIR:-}" __d=0 __f="" __i=0
   __dir=$(lin_conf LTB_LOG_DIR "${HOME}/.local/share/linuxtoolbox/logs")
   if [ ! -d "$__dir" ]; then
-    log_warn "暂无操作日志（目录不存在: $__dir）"
+    log_warn "暂无操作日志（目录不存在: ${__dir}）"
     return 0
   fi
   if ! lin_is_number "$__n" || [ "$__n" -le 0 ]; then

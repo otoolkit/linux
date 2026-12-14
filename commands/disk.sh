@@ -120,14 +120,14 @@ disk_inode() {
 
   local __prog=""
   if [ "$(os_name)" = "darwin" ]; then
-    __prog='{mp=""; for(i=9;i<=NF;i++) mp=mp (i>9?" ":"") $i
+    __prog='{mp=""; for(i=9;i<=NF;i++) mp=mp (i>9?" ":"") ${i}
       if (mp !~ /^\//) next
       if (mp ~ /^\/proc\/|^\/sys\/|^\/dev(\/|$)|^\/run(\/|$)|^\/snap\/|^\/boot\/efi/) next
       pct=$8; gsub(/%/,"",pct)
       state=(pct+0 >= '"$__warn"') ? "FULL" : "ok"
       printf "%-40s %10s %10s %5s%% %s\n", mp, $6, $7, pct, state}'
   else
-    __prog='{mp=""; for(i=6;i<=NF;i++) mp=mp (i>6?" ":"") $i
+    __prog='{mp=""; for(i=6;i<=NF;i++) mp=mp (i>6?" ":"") ${i}
       if (mp !~ /^\//) next
       if (mp ~ /^\/proc\/|^\/sys\/|^\/dev(\/|$)|^\/run(\/|$)|^\/snap\/|^\/boot\/efi/) next
       pct=$5; gsub(/%/,"",pct)

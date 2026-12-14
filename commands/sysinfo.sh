@@ -104,7 +104,7 @@ sysinfo_summary_json() {
     __avail_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null || printf '0')
     lin_is_number "$__total_kb" || __total_kb=0
     lin_is_number "$__avail_kb" || __avail_kb=0
-    __mem_total=$__total_kb
+    __mem_total=${__total_kb}
     __mem_used=$((__total_kb - __avail_kb))
   elif os_has_cmd vm_stat; then
     # macOS：Pages active × 4096 估字节，再换算 KB（与 sysinfo mem 同一口径）

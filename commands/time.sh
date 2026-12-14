@@ -132,7 +132,7 @@ time_sync() {
     __servers=$(lin_conf NTP_SERVERS "ntp.aliyun.com")
     # shellcheck disable=SC2086
     log_info "ntpdate $__servers"
-    run ntpdate -u $__servers
+    run ntpdate -u ${__servers}
     log_ok "校时完成"
     return 0
   fi

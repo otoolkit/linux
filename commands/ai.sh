@@ -92,7 +92,7 @@ ai_guide() {
   cat <<'EOF'
 
 ## WHAT
-Offline Linux ops toolbox. 31 subcommands: health inspection, disk/inode,
+Offline Linux ops toolbox. 34 subcommands: health inspection, disk/inode,
 process/service, network, logs, backup/restore, NTP, firewall, security audit,
 collect, cheat sheet. Interactive menu + REPL when run with no args.
 
@@ -158,7 +158,10 @@ collect, cheat sheet. Interactive menu + REPL when run with no args.
   wait for a port    linuxtoolbox net wait <host> <port> --timeout 60  # 0=ready 4=timeout
 find the command   linuxtoolbox ai commands | awk -F'\t' '$2 ~ /磁盘/'
   looped health      linuxtoolbox watch health --interval 60 --count 10 --json
-  self upgrade       linuxtoolbox update check        # run 更新；--from 离线包
+self upgrade       linuxtoolbox update check        # run 更新；--from 离线包
+  gather configs     linuxtoolbox gather all -o /tmp   # 主机/软件/NTP/网络/sysctl 导出包
+  cross-host copy    linuxtoolbox transfer push ./f user@host:/tmp/f  # 双端 sha256 校验
+  apply gathered     linuxtoolbox apply <bundle> --item ntp --yes  # 默认 dry-run
 
 ## OPERATION LOG (background audit trail)
 Every invocation leaves two background logs (default dir

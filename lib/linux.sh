@@ -195,8 +195,8 @@ lin_op_log() {
   local __op=${1:-} __rc=${2:-0} __sec=${3:-0} __args=${4:-}
   local __dir="${LTB_LOG_DIR:-}" __today __file __rcn=0 __secn=0
   [ -n "$__dir" ] || return 0
-  lin_is_number "$__rc" && __rcn=$__rc
-  lin_is_number "$__sec" && __secn=$__sec
+  lin_is_number "$__rc" && __rcn=${__rc}
+  lin_is_number "$__sec" && __secn=${__sec}
   __today=$(date +%Y%m%d)
   __file="$__dir/ops-${__today}.jsonl"
   printf '{"ts":"%s","op":"%s","args":"%s","rc":%s,"sec":%s,"user":"%s","uid":"%s","tty":%s,"pid":%s,"pwd":"%s"}\n' \
@@ -371,7 +371,7 @@ lin_is_number() {
 
 # lin_suggest_action BAD ACTION1 ACTION2... —— 未知输入时用编辑距离给建议
 # 包一层 shellkit 的 str_suggest；BAD 与候选完全相同或没有候选时只报错。
-# 用法（命令的未知分支）：lin_suggest_action "$__action" a b c; return $SK_USAGE
+# 用法（命令的未知分支）：lin_suggest_action "$__action" a b c; return ${SK_USAGE}
 # @exitcode 0 总是（错误信息已打到 stderr，调用方自己 return SK_USAGE）
 # @stability stable
 lin_suggest_action() {

@@ -24,18 +24,10 @@ cmd_pkg() {
 }
 
 # pkg_backend —— 包管理器名（stdout；没有则空）
-# 保留本地探测表而非直接用 os_pkg_manager：shellkit 版不认 pacman/brew
-# 且 dnf 优先于 apt-get（多管理器并存时会误判）——已提上游 issue #192。
+# shellkit 1.14.0 起 os_pkg_manager 覆盖 pacman/brew 且 debian 系优先 apt-get
+# （issue #192 已修）——本地探测表退役，直接复用。
 pkg_backend() {
-  local __c=""
-  for __c in apt-get dnf yum apk pacman zypper brew; do
-    if os_has_cmd "$__c"; then
-      printf '%s\n' "$__c"
-      return 0
-    fi
-  done
-  printf '\n'
-  return 1
+  os_pkg_manager 2>/dev/null || return 1
 }
 
 # pkg_list —— 已安装包数量与最近安装的几个

@@ -266,7 +266,7 @@ lin_confirm_danger() {
 # @exitcode 0 就绪（或安静降级）
 # @stability stable
 lin_log_init() {
-  local __dir="" __keep="" __today=""
+  local __dir="" __keep=""
   __dir=$(lin_conf LTB_LOG_DIR "${HOME}/.local/share/linuxtoolbox/logs")
   if ! fs_ensure_dir "$__dir" 700 2>/dev/null; then
     log_warn "日志目录不可写，操作留痕停用: $__dir"
@@ -275,10 +275,10 @@ lin_log_init() {
   LTB_LOG_DIR="$__dir"
   export LTB_LOG_DIR
 
-  # 步骤日志：同一次调用共用当天的文件
-  __today=$(date +%Y%m%d)
+  # 步骤日志：日期模板交给 shellkit 1.14 写入时展开（issue #195）——
+  # 跨天的长进程自动换文件，入口也不用自己拼日期
   if [ -z "${SHELLKIT_LOG_FILE:-}" ]; then
-    SHELLKIT_LOG_FILE="$__dir/toolbox-${__today}.log"
+    SHELLKIT_LOG_FILE="$__dir/toolbox-%Y%m%d.log"
     export SHELLKIT_LOG_FILE
   fi
 

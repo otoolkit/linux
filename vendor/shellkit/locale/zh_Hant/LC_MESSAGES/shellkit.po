@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: shellkit\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 11:15+0800\n"
+"POT-Creation-Date: 2026-12-14 16:33+0800\n"
 "PO-Revision-Date: 2026-11-08 00:00+0800\n"
 "Last-Translator: shellkit contributors\n"
 "Language-Team: shellkit contributors\n"
@@ -312,6 +312,12 @@ msgstr "找不到 JSON 路徑"
 
 msgid "invalid lock name"
 msgstr "非法的鎖名"
+
+msgid "lock directory cannot be created"
+msgstr "鎖目錄無法創建"
+
+msgid "lock directory is not writable"
+msgstr "鎖目錄不可寫"
 
 msgid "removing stale lock"
 msgstr "回收殘留鎖"
@@ -1351,6 +1357,9 @@ msgstr "已開啟強制模式"
 
 msgid "finished"
 msgstr "完成"
+
+#~ msgid "did you mean"
+#~ msgstr "你是想寫"
 
 #~ msgid ""
 #~ "a path with a different type existed at the destination and was replaced"

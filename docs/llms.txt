@@ -144,8 +144,9 @@ CentOS/Rocky/Alma、OpenCloudOS、AliOS(alinux·anolis)、UOS 统信、Kylin 麒
 能力层深度复用 shellkit 原语（os_sha256 / os_is_root / os_release_field /
 os_distro_id / str_trim / str_lower / net_download / archive_extract /
 ver_cmp / lock / validate_* / http_github_*），本仓只补 Linux 领域逻辑。
-发现的上游问题已提 issue（yi-nology/shellkit #192–#195）：os_pkg_manager
-覆盖不全、cli_opt 参数位歧义、http_github_* 退出码语义、日志轮转缺失。
+上游 issue #192–#196 已全部修复并随 shellkit v1.14.0 发布：
+os_pkg_manager 覆盖 pacman/brew、cli_opt 数字第三参、http_github_*
+退出码语义（SK_NET=4）、SHELLKIT_LOG_FILE 日期模板、release.sh 路径比较。
 
 ## 链接
 

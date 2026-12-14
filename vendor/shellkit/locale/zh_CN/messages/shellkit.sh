@@ -102,6 +102,8 @@ _sk_msg_lookup_shellkit() {
     'invalid JSON response') printf '%s' '非法的 JSON 响应' ;;
     'JSON path not found') printf '%s' '未找到 JSON 路径' ;;
     'invalid lock name') printf '%s' '非法的锁名' ;;
+    'lock directory cannot be created') printf '%s' '锁目录无法创建' ;;
+    'lock directory is not writable') printf '%s' '锁目录不可写' ;;
     'removing stale lock') printf '%s' '回收残留锁' ;;
     'another instance is running') printf '%s' '已有另一个实例在运行' ;;
     'lock is held by another process') printf '%s' '锁被另一个进程持有' ;;

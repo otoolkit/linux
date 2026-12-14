@@ -166,9 +166,9 @@ self upgrade       linuxtoolbox update check        # run 更新；--from 离线
 ## BUILT ON SHELLKIT
 Core primitives delegate to shellkit (os_sha256, os_is_root, os_release_field,
 os_distro_id, str_trim, str_lower, net_download, archive_extract, ver_cmp,
-lock_acquire, validate_*, http_github_*). Known upstream gaps are tracked in
-yi-nology/shellkit issues #192-#195 (pkg manager coverage, cli_opt positional
-ambiguity, http exit codes, log rotation).
+lock_acquire, validate_*, http_github_*). Upstream gaps #192-#196 were fixed and shipped in shellkit v1.14.0
+(pkg manager coverage, cli_opt positional args, http exit codes SK_NET=4,
+log-file date templates, release path compare).
 
 ## DISTRO SUPPORT
 `linuxtoolbox distro --json` returns {pretty,id,id_like,family,variant,kernel,

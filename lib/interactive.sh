@@ -313,6 +313,9 @@ _ltb_dispatch() {
     log_error "命令 $__name 的处理函数不存在: $__fn"
     return "$SK_ERR"
   fi
-  "$__fn" "$@"
-  return $?
+  local __t0=$SECONDS __drc=0
+  "$__fn" "$@" || __drc=$?
+  # 菜单/REPL 里每条命令单独留痕（直接执行由 bin 记总账）
+  lin_op_log "$__name" "$__drc" "$((SECONDS - __t0))" "$*"
+  return "$__drc"
 }

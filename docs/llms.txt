@@ -50,6 +50,18 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 | 4 | 网络失败 |
 | 5 | 校验失败（sha256 不匹配） |
 
+## 操作留痕（后台日志）
+
+每次调用留两份后台日志（默认 `~/.local/share/linuxtoolbox/logs`，
+`LTB_LOG_DIR` 或配置项可改；`LOG_KEEP_DAYS` 默认 30 天自动清理）：
+
+- `ops-YYYYMMDD.jsonl` —— 每命令一行审计：ts/op/args/rc/sec/user/tty/pid/pwd
+  查看：`linuxtoolbox logs ops [-n N] [-d DAYS]`（stdout 原样 JSONL）
+- `toolbox-YYYYMMDD.log` —— 步骤日志：该次操作里所有 log_info/warn/error
+
+日志目录不可写时主功能照常，留痕静默降级。AI 可读审计日志了解机器上
+发生过什么操作、结果如何。
+
 ## 输出颜色
 
 - 巡检报告的 `[ OK ]/[WARN]/[FAIL]/[SKIP]` 在 stderr 是 TTY 时自动上色；
@@ -78,6 +90,7 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 
     机器体检        linuxtoolbox health all --json
     定时巡检        linuxtoolbox watch health --interval 60 --count 10 --json
+    查操作审计      linuxtoolbox logs ops -n 50 -d 7   # JSONL，谁干了什么
     自升级          linuxtoolbox update run            # check 查版本；--from 离线包
     安全基线        linuxtoolbox audit --json
     一屏概况        linuxtoolbox sysinfo --json

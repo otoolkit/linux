@@ -6,9 +6,10 @@
 # stdout 是数据。
 
 cmd_logs() {
-  local __action="" __num=""
+  local __action="" __num="" __days=""
   cli_opt_init
   cli_opt __num --num -n 1
+  cli_opt __days --days -d 1
   cli_opts "$@" || return $?
 
   app_conf_load || return $?
@@ -36,8 +37,11 @@ cmd_logs() {
       fi
       logs_journal "${SK_OPTS_LEFT[1]}" "${__num:-}"
       ;;
+    ops)
+      logs_ops "${__num:-}" "${__days:-}"
+      ;;
     *)
-      lin_suggest_action "${__action}" file grep journal
+      lin_suggest_action "${__action}" file grep journal ops
       return "$SK_USAGE"
       ;;
   esac
@@ -92,5 +96,38 @@ logs_journal() {
   return 0
 }
 
-ltb_cmd logs "日志查看（只读）" "logs [file PATH|grep PATH PATTERN|journal UNIT] [-n N]" \
+# logs_ops [N] [DAYS] —— 操作审计（JSONL）最近 N 条，默认当天
+logs_ops() {
+  local __n=${1:-50} __days=${2:-1} __dir="${LTB_LOG_DIR:-}" __d=0 __f="" __i=0
+  __dir=$(lin_conf LTB_LOG_DIR "${HOME}/.local/share/linuxtoolbox/logs")
+  if [ ! -d "$__dir" ]; then
+    log_warn "暂无操作日志（目录不存在: $__dir）"
+    return 0
+  fi
+  if ! lin_is_number "$__n" || [ "$__n" -le 0 ]; then
+    log_error "N 必须是正整数: $__n"
+    return "$SK_USAGE"
+  fi
+  if ! lin_is_number "$__days" || [ "$__days" -le 0 ]; then
+    log_error "days 必须是正整数: $__days"
+    return "$SK_USAGE"
+  fi
+  # 今天起往前 DAYS-1 天的文件按时间正序拼接，再取尾 N 条
+  local __files=""
+  __d=0
+  while [ "$__d" -lt "$__days" ]; do
+    __f="$__dir/ops-$(date -v-"$__d"d +%Y%m%d 2>/dev/null || date -d "-${__d} day" +%Y%m%d 2>/dev/null).jsonl"
+    [ -f "$__f" ] && __files="$__f $__files"
+    __d=$((__d + 1))
+  done
+  if [ -z "$__files" ]; then
+    log_warn "所选日期范围内没有操作日志"
+    return 0
+  fi
+  # shellcheck disable=SC2086  # __files 是按空格分好的文件列表
+  cat $__files 2>/dev/null | tail -n "$__n"
+  return 0
+}
+
+ltb_cmd logs "日志查看（file/grep/journal/ops）" "logs [file PATH|grep PATH PATTERN|journal UNIT|ops] [-n N] [-d DAYS]" \
   --group "日志" --risk low

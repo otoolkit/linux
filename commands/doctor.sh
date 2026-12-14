@@ -92,6 +92,19 @@ cmd_doctor() {
     __warn=$((__warn + 1))
   fi
 
+  # 操作留痕
+  local __logdir=""
+  __logdir=$(lin_conf LTB_LOG_DIR "${HOME}/.local/share/linuxtoolbox/logs")
+  if [ -d "$__logdir" ] && [ -w "$__logdir" ]; then
+    local __nops=""
+    __nops=$(find "$__logdir" -maxdepth 1 -name 'ops-*.jsonl' 2>/dev/null | lin_count_lines)
+    printf '[ OK ] 操作日志: %s（%s 个审计文件）\n' "$__logdir" "$__nops"
+    __ok=$((__ok + 1))
+  else
+    printf '[WARN] 操作日志目录不可用: %s（留痕停用）\n' "$__logdir"
+    __warn=$((__warn + 1))
+  fi
+
   # 目录可写
   local __d=""
   for __d in "$(lin_conf BACKUP_DIR /var/backups/linuxtoolbox)" "$(lin_conf COLLECT_DIR /var/tmp/linuxtoolbox)"; do

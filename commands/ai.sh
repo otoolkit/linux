@@ -160,6 +160,18 @@ find the command   linuxtoolbox ai commands | awk -F'\t' '$2 ~ /磁盘/'
   looped health      linuxtoolbox watch health --interval 60 --count 10 --json
   self upgrade       linuxtoolbox update check        # run 更新；--from 离线包
 
+## OPERATION LOG (background audit trail)
+Every invocation leaves two background logs (default dir
+~/.local/share/linuxtoolbox/logs; override with LTB_LOG_DIR or config key):
+
+  ops-YYYYMMDD.jsonl     one JSON line per command:
+    {"ts":..,"op":..,"args":..,"rc":..,"sec":..,"user":..,"uid":..,"tty":..,"pid":..,"pwd":..}
+  toolbox-YYYYMMDD.log   step-by-step log (every log_info/warn/error of the operation)
+
+Read them: `linuxtoolbox logs ops [-n N] [-d DAYS]` (raw JSONL to stdout).
+Files older than LOG_KEEP_DAYS (default 30) are pruned automatically.
+If the log dir is unusable, commands still work — logging degrades silently.
+
 ## EXTEND
 Drop a .sh into $LTB_HOME/ext, $LTB_EXT_DIR, or ~/.linuxtoolbox/ext;
 register with:  ltb_cmd NAME DESC "usage" --group G --requires t1,t2 --risk low|medium|high

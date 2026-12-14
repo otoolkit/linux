@@ -20,6 +20,10 @@ HEALTH_CERT_WARN_DAYS=30       # 证书剩余天数告警线
 # HEALTH_CHECK_TARGETS="127.0.0.1:6443 db.example.com:5432"   # 连通性 host:port 列表
 # CERT_DIRS="/etc/ssl/private /etc/nginx /etc/letsencrypt/live"  # 证书扫描目录（不含 CA bundle）
 
+# ---- 操作留痕（后台日志）----
+# LTB_LOG_DIR=~/.local/share/linuxtoolbox/logs   # 步骤日志 + 操作审计(JSONL) 目录
+# LOG_KEEP_DAYS=30                              # 日志保留天数（启动时自动清理）
+
 # ---- 日志 ----
 LOG_TAIL_LINES=500
 # JOURNAL_LINES=200

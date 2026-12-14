@@ -39,6 +39,11 @@ export SK_PROG
 SK_VERSION=$(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf 'dev')
 export SK_VERSION
 
+# ---- 操作留痕（步骤日志 + 审计 JSONL；失败不影响主功能）----
+app_conf_load 2>/dev/null || true
+lin_log_init || true
+__ltb_t0=$SECONDS
+
 # ---- 入口分派：交互 / 补全 / 直接执行 ----
 
 # --completion [bash|zsh]：输出本工程的补全脚本（含扩展命令）。
@@ -52,13 +57,19 @@ esac
 
 # 无参数或 --interactive/-i：进交互式菜单。
 # 先判断再交给 cli_run，免得 cli_run 把空参数当成「打印用法」。
+# 会话记一条总账；菜单/REPL 里每条命令由 _ltb_dispatch 单独记。
 case "${1:-}" in
   '' | --interactive | -i)
     . "$APP_ROOT/lib/interactive.sh"
-    ltb_interactive
-    exit $?
+    __ltb_rc=0
+    ltb_interactive || __ltb_rc=$?
+    lin_op_log "session:interactive" "$__ltb_rc" "$((SECONDS - __ltb_t0))"
+    exit "$__ltb_rc"
     ;;
 esac
 
-# 直接执行：剩下的交给 CLI 分发器。
-cli_run "$@"
+# 直接执行：剩下的交给 CLI 分发器，完事记一行审计。
+__ltb_rc=0
+cli_run "$@" || __ltb_rc=$?
+lin_op_log "${1:-}" "$__ltb_rc" "$((SECONDS - __ltb_t0))" "$*"
+exit "$__ltb_rc"

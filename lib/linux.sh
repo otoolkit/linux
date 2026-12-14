@@ -147,6 +147,71 @@ lin_confirm_danger() {
 
 # ---------- 路径与时间 ----------
 
+# ---------- 操作留痕（后台日志） ----------
+# 两层日志，互为补充：
+#   1. 步骤日志  $LTB_LOG_DIR/toolbox-YYYYMMDD.log
+#      SHELLKIT_LOG_FILE 接管 —— 所有 log_info/warn/error/section 原样落盘，
+#      每个操作内部的每一步都留痕（下载、校验、写盘……）。
+#   2. 操作审计  $LTB_LOG_DIR/ops-YYYYMMDD.jsonl
+#      每次命令调用一行 JSONL：ts/op/args/rc/sec/user/tty/pid。
+#      机器可读，AI 与告警系统都能直接消费。
+# 目录：环境变量 LTB_LOG_DIR > config LTB_LOG_DIR > ~/.local/share/linuxtoolbox/logs
+# 原则：日志失败绝不影响主功能（静默降级，stderr 最多告警一次）。
+
+# lin_log_init —— 建目录 + 接管 SHELLKIT_LOG_FILE + 顺手清过期日志
+# @exitcode 0 就绪（或安静降级）
+# @stability stable
+lin_log_init() {
+  local __dir="" __keep="" __today=""
+  __dir=$(lin_conf LTB_LOG_DIR "${HOME}/.local/share/linuxtoolbox/logs")
+  if ! fs_ensure_dir "$__dir" 700 2>/dev/null; then
+    log_warn "日志目录不可写，操作留痕停用: $__dir"
+    return 0
+  fi
+  LTB_LOG_DIR="$__dir"
+  export LTB_LOG_DIR
+
+  # 步骤日志：同一次调用共用当天的文件
+  __today=$(date +%Y%m%d)
+  if [ -z "${SHELLKIT_LOG_FILE:-}" ]; then
+    SHELLKIT_LOG_FILE="$__dir/toolbox-${__today}.log"
+    export SHELLKIT_LOG_FILE
+  fi
+
+  # 顺手清理：默认保留 30 天（文件名里的日期比 find -mtime 可靠）
+  __keep=$(lin_conf LOG_KEEP_DAYS "30")
+  if lin_is_number "$__keep" && [ "$__keep" -gt 0 ]; then
+    find "$__dir" -maxdepth 1 -type f \( -name 'ops-*.jsonl' -o -name 'toolbox-*.log' \) \
+      -mtime "+$__keep" -delete 2>/dev/null || true
+  fi
+  return 0
+}
+
+# lin_op_log OP RC SEC [ARGS_STRING] —— 写一行操作审计（JSONL）
+# 调用方：bin 入口（直接执行/交互会话）与 _ltb_dispatch（菜单/REPL 里的每条命令）
+# @exitcode 0 总是（写不进就丢，不拦调用方）
+# @stability stable
+lin_op_log() {
+  local __op=${1:-} __rc=${2:-0} __sec=${3:-0} __args=${4:-}
+  local __dir="${LTB_LOG_DIR:-}" __today __file __rcn=0 __secn=0
+  [ -n "$__dir" ] || return 0
+  lin_is_number "$__rc" && __rcn=$__rc
+  lin_is_number "$__sec" && __secn=$__sec
+  __today=$(date +%Y%m%d)
+  __file="$__dir/ops-${__today}.jsonl"
+  printf '{"ts":"%s","op":"%s","args":"%s","rc":%s,"sec":%s,"user":"%s","uid":"%s","tty":%s,"pid":%s,"pwd":"%s"}\n' \
+    "$(date '+%Y-%m-%dT%H:%M:%S%z')" \
+    "$(lin_json_escape "$__op")" \
+    "$(lin_json_escape "$__args")" \
+    "$__rcn" "$__secn" \
+    "$(lin_json_escape "$(id -un 2>/dev/null || printf '?')")" \
+    "$(id -u 2>/dev/null || printf '0')" \
+    "$([ -t 0 ] && printf true || printf false)" \
+    "$$" \
+    "$(lin_json_escape "$PWD")" >>"$__file" 2>/dev/null || true
+  return 0
+}
+
 # lin_ts —— 时间戳（备份/收集目录名用）
 lin_ts() {
   date +%Y%m%d%H%M%S

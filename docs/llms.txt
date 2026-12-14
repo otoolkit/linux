@@ -1,6 +1,6 @@
 # linuxToolbox
 
-> 离线可用、可交互、可扩展的 Linux 运维工具箱。34 个子命令覆盖健康巡检、磁盘与 inode、进程服务、网络、日志、备份恢复、NTP、防火墙、安全基线、现场打包。stdout 只给数据，退出码即接口，Bash 3.2+。
+> 离线可用、可交互、可扩展的 Linux 运维工具箱。35 个子命令覆盖健康巡检、磁盘与 inode、进程服务、网络、日志、备份恢复、NTP、防火墙、安全基线、现场打包。stdout 只给数据，退出码即接口，Bash 3.2+。
 
 AI agent 从这里开始：下面的命令清单与输出契约是自足的，不需要再抓网页。人类文档见 https://yi-nology.github.io/linuxtoolbox/
 
@@ -12,9 +12,9 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 - `linuxtoolbox --completion bash` —— 补全脚本（含扩展命令）
 - `linuxtoolbox api` —— 嵌入用公开 API 文档（lin_* / ltb_* / 退出码 / 环境变量）
 
-## 命令（34）
+## 命令（35）
 
-系统信息：`sysinfo` `time`
+系统信息：`sysinfo` `time` `distro`
 健康与排障：`health`（16 项巡检，支持 --json）
 磁盘与清理：`disk`（df|inode|top|find） `clean`（默认 dry-run） `mount` `smart`
 进程与服务：`proc` `service` `cron`
@@ -49,6 +49,14 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 | 3 | 前置不满足（缺工具、目录不存在、需要终端、端口不通） |
 | 4 | 网络失败 |
 | 5 | 校验失败（sha256 不匹配） |
+
+## 发行版适配
+
+`distro [show|quirks] [--json]` 识别发行版并给适配提示。覆盖 Ubuntu/Debian、
+CentOS/Rocky/Alma、OpenCloudOS、AliOS(alinux·anolis)、UOS 统信、Kylin 麒麟
+（服务器与桌面），桌面/服务器形态自动判定（ID_LIKE 优先，歧义 ID 有兜底表）。
+`health security` 识别 SELinux/AppArmor/KySec/lockdown —— 国产系统脚本被拦
+时先看这一项。未知发行版按 ID_LIKE 归族，doctor 实测能力为准。
 
 ## 操作留痕（后台日志）
 

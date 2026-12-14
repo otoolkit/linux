@@ -49,22 +49,130 @@ lin_os() {
   os_name
 }
 
+# ---------- 发行版适配层 ----------
+# 支持目标：OpenCloudOS / AliOS(alinux·anolis) / Ubuntu / CentOS / UOS(统信) /
+# Kylin(麒麟，服务器与优麒麟桌面) —— 桌面与服务器形态都认。
+# os-release 路径可用 LTB_OS_RELEASE 注入（测试喂 fixture 用）。
+
+# _lin_osr_field KEY —— 从 os-release 取一个字段
+_lin_osr_field() {
+  local __key=${1:-} __file="${LTB_OS_RELEASE:-/etc/os-release}" __val=""
+  [ -r "$__file" ] || return 1
+  __val=$(sed -n "s/^${__key}=//p" "$__file" 2>/dev/null | head -1 | sed -e 's/^"//' -e 's/"$//')
+  [ -n "$__val" ] || return 1
+  printf '%s' "$__val"
+  return 0
+}
+
+# lin_distro_id —— 发行版 ID（小写；未知为空）
+lin_distro_id() {
+  local __id=""
+  __id=$(_lin_osr_field ID 2>/dev/null) || __id=""
+  if [ -z "$__id" ]; then
+    # 老系统兜底：/etc/*-release 里的特征文件
+    if [ -f /etc/redhat-release ]; then
+      __id="rhel"
+    elif [ -f /etc/debian_version ]; then
+      __id="debian"
+    fi
+  fi
+  printf '%s\n' "$__id" | tr 'A-Z' 'a-z'
+  return 0
+}
+
+# lin_distro_like —— ID_LIKE 原文（小写；可能为空）
+lin_distro_like() {
+  local __like=""
+  __like=$(_lin_osr_field ID_LIKE 2>/dev/null) || __like=""
+  printf '%s\n' "$__like" | tr 'A-Z' 'a-z'
+  return 0
+}
+
+# lin_distro_family —— 家族：debian | rhel | suse | alpine | arch | other
+# 判定顺序：强信号 ID 表 → 歧义 ID（kylin/uos/deepin）走 ID_LIKE → ID_LIKE 扫描 → 默认
+lin_distro_family() {
+  local __id="" __like=""
+  __id=$(lin_distro_id)
+  __like=$(lin_distro_like)
+  case "$__id" in
+    debian | ubuntu | raspbian | linuxmint | kali | armbian | elementary | neon | ubuntukylin | deepin | uos)
+      printf '%s\n' "debian"
+      return 0
+      ;;
+    centos | rhel | fedora | rocky | almalinux | ol | alinux | alios | alinux3 | anolis | opencloudos | tencentos | tlinux | openeuler | euleros | amzn | oracle)
+      printf '%s\n' "rhel"
+      return 0
+      ;;
+    opensuse* | sles | suse)
+      printf '%s\n' "suse"
+      return 0
+      ;;
+    alpine)
+      printf '%s\n' "alpine"
+      return 0
+      ;;
+    arch | manjaro | endeavouros)
+      printf '%s\n' "arch"
+      return 0
+      ;;
+  esac
+  # 歧义 ID 与未知 ID：先看 ID_LIKE
+  case " $__like " in
+    *debian* | *ubuntu*)
+      printf '%s\n' "debian"
+      return 0
+      ;;
+    *rhel* | *fedora* | *centos*)
+      printf '%s\n' "rhel"
+      return 0
+      ;;
+    *suse*)
+      printf '%s\n' "suse"
+      return 0
+      ;;
+  esac
+  # 歧义 ID 的默认家族（无 ID_LIKE 时）：麒麟服务器 V10 是 rpm 系
+  case "$__id" in
+    kylin | kylin-desktop | kylin-server)
+      printf '%s\n' "rhel"
+      return 0
+      ;;
+  esac
+  printf '%s\n' "other"
+  return 0
+}
+
+# lin_distro_variant —— 桌面 | 服务器
+# 判定：图形会话环境变量 / 会话定义目录。LTB_DISTRO_VARIANT 可直接覆盖（测试）。
+lin_distro_variant() {
+  if [ -n "${LTB_DISTRO_VARIANT:-}" ]; then
+    printf '%s\n' "$LTB_DISTRO_VARIANT"
+    return 0
+  fi
+  if [ -n "${XDG_CURRENT_DESKTOP:-}" ] || [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    printf '%s\n' "desktop"
+    return 0
+  fi
+  if [ -d /usr/share/xsessions ] || [ -d /usr/share/wayland-sessions ]; then
+    printf '%s\n' "desktop"
+    return 0
+  fi
+  printf '%s\n' "server"
+  return 0
+}
+
 # lin_distro —— 发行版标识（读 /etc/os-release；读不到回退 uname）
 lin_distro() {
-  local __id="" __pretty=""
-  if [ -r /etc/os-release ]; then
-    # shellcheck disable=SC1091
-    __id=$(. /etc/os-release 2>/dev/null && printf '%s' "${ID:-}")
-    # shellcheck disable=SC1091
-    __pretty=$(. /etc/os-release 2>/dev/null && printf '%s' "${PRETTY_NAME:-}")
-    if [ -n "$__pretty" ]; then
-      printf '%s\n' "$__pretty"
-      return 0
-    fi
-    if [ -n "$__id" ]; then
-      printf '%s\n' "$__id"
-      return 0
-    fi
+  local __pretty="" __id=""
+  __pretty=$(_lin_osr_field PRETTY_NAME 2>/dev/null) || __pretty=""
+  if [ -n "$__pretty" ]; then
+    printf '%s\n' "$__pretty"
+    return 0
+  fi
+  __id=$(lin_distro_id)
+  if [ -n "$__id" ]; then
+    printf '%s\n' "$__id"
+    return 0
   fi
   printf '%s\n' "$(uname -s 2>/dev/null || printf 'unknown')"
   return 0

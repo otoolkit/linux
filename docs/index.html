@@ -393,7 +393,7 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><b>34</b><span>子命令</span></div>
+      <div class="stat"><b>35</b><span>子命令</span></div>
       <div class="stat"><b>16</b><span>巡检项</span></div>
       <div class="stat"><b>10</b><span>测试文件</span></div>
       <div class="stat"><b>0</b><span>外部依赖</span></div>
@@ -675,7 +675,7 @@ linuxtoolbox --completion bash &gt; /etc/bash_completion.d/linuxtoolbox</div>
   <section id="commands">
     <div class="sec-head reveal">
       <div class="sec-num">05 — commands</div>
-      <h2 class="sec-title">34 条命令，按场景分组</h2>
+      <h2 class="sec-title">35 条命令，按场景分组</h2>
       <p class="sec-sub">搜索或点分组筛选。风险等级驱动交互确认策略——high 默认拒绝，clean 默认 dry-run。</p>
     </div>
 
@@ -705,6 +705,7 @@ linuxtoolbox --completion bash &gt; /etc/bash_completion.d/linuxtoolbox</div>
         <tbody>
           <tr data-group="系统信息"><td>系统信息</td><td><code>sysinfo</code></td><td>主机/内核/CPU/内存/负载/网络一屏摘要（<code>--json</code>）</td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="系统信息"><td>系统信息</td><td><code>time</code></td><td>时间同步 NTP 状态与校时（status / sync）</td><td><span class="tag tag-mid">medium</span></td></tr>
+          <tr data-group="系统信息"><td>系统信息</td><td><code>distro</code></td><td>发行版识别与适配（Ubuntu/CentOS/OpenCloudOS/AliOS/UOS/麒麟，桌面·服务器）</td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="健康与排障"><td>健康与排障</td><td><code>health</code></td><td>16 项系统健康巡检，支持 <code>--json</code></td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="磁盘与清理"><td>磁盘与清理</td><td><code>disk</code></td><td>挂载点 / inode / 大目录 / 大文件分析</td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="磁盘与清理"><td>磁盘与清理</td><td><code>clean</code></td><td>tmp / 日志 / 包缓存清理（<b>默认 dry-run</b>）</td><td><span class="tag tag-high">high</span></td></tr>
@@ -812,7 +813,7 @@ lin_check_end</code></pre>
 <span class="layer">lib/interactive.sh</span>   <span class="note">交互前端（菜单 + REPL，元数据驱动）</span>
 <span class="arr">        ↑</span>
 <span class="layer">bin/linuxtoolbox</span>     <span class="note">入口：直接执行 / 交互 / 补全</span>
-<span class="layer">commands/*.sh</span>        <span class="note">33 条内置命令，末尾 ltb_cmd 注册</span>
+<span class="layer">commands/*.sh</span>        <span class="note">34 条内置命令，末尾 ltb_cmd 注册</span>
 <span class="layer">ext/*.sh</span>             <span class="note">扩展（自动发现，与内置同权）</span>
       </div>
 

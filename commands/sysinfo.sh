@@ -45,6 +45,7 @@ sysinfo_summary() {
   local __load=""
   printf '%-14s %s\n' "Host" "$(uname -n 2>/dev/null || printf '?')"
   printf '%-14s %s\n' "OS" "$(lin_distro)"
+  printf '%-14s %s\n' "Distro" "$(lin_distro_id) / $(lin_distro_family) / $(lin_distro_variant)"
   printf '%-14s %s\n' "Kernel" "$(uname -sr 2>/dev/null || printf '?')"
   printf '%-14s %s\n' "Arch" "$(uname -m 2>/dev/null || printf '?')"
   printf '%-14s %s\n' "Uptime" "$(sysinfo_uptime)"
@@ -67,6 +68,8 @@ sysinfo_os() {
     . /etc/os-release
     printf '%-14s %s\n' "ID" "${ID:-?}"
     printf '%-14s %s\n' "Version" "${VERSION_ID:-?}"
+    printf '%-14s %s\n' "Family" "$(lin_distro_family)"
+    printf '%-14s %s\n' "Variant" "$(lin_distro_variant)"
   fi
   printf '%-14s %s\n' "Shell" "${BASH_VERSION:-?}"
   return 0

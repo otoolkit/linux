@@ -92,7 +92,7 @@ ai_guide() {
   cat <<'EOF'
 
 ## WHAT
-Offline Linux ops toolbox. 34 subcommands: health inspection, disk/inode,
+Offline Linux ops toolbox. 35 subcommands: health inspection, disk/inode,
 process/service, network, logs, backup/restore, NTP, firewall, security audit,
 collect, cheat sheet. Interactive menu + REPL when run with no args.
 
@@ -162,6 +162,13 @@ self upgrade       linuxtoolbox update check        # run 更新；--from 离线
   gather configs     linuxtoolbox gather all -o /tmp   # 主机/软件/NTP/网络/sysctl 导出包
   cross-host copy    linuxtoolbox transfer push ./f user@host:/tmp/f  # 双端 sha256 校验
   apply gathered     linuxtoolbox apply <bundle> --item ntp --yes  # 默认 dry-run
+
+## DISTRO SUPPORT
+`linuxtoolbox distro --json` returns {pretty,id,id_like,family,variant,kernel,
+pkg,svc,firewall,security,timesync}. Covers Ubuntu/CentOS/OpenCloudOS/AliOS/
+UOS/Kylin (desktop+server); family via ID_LIKE with fallback table.
+`linuxtoolbox distro quirks` prints per-distro notes. `health security`
+identifies SELinux/AppArmor/KySec/lockdown.
 
 ## OPERATION LOG (background audit trail)
 Every invocation leaves two background logs (default dir

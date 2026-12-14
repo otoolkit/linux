@@ -47,6 +47,7 @@ _lin_health_dispatch() {
     all)
       health_disk || true
       health_inode || true
+      health_security || true
       health_mem || true
       health_load || true
       health_swap || true
@@ -71,6 +72,7 @@ _lin_health_dispatch() {
     time) health_time || true ;;
     user) health_user || true ;;
     reboot) health_reboot || true ;;
+    security) health_security || true ;;
     cert) health_cert || true ;;
     dns) health_dns || true ;;
     conn) health_conn || true ;;
@@ -79,7 +81,7 @@ _lin_health_dispatch() {
     raid) health_raid || true ;;
     oom) health_oom || true ;;
     *)
-      lin_suggest_action "${__scope}" all disk inode mem load swap svc time user reboot cert dns conn zombie fd raid oom
+      lin_suggest_action "${__scope}" all disk inode mem load swap svc time user reboot security cert dns conn zombie fd raid oom
       return "$SK_USAGE"
       ;;
   esac
@@ -356,6 +358,62 @@ health_reboot() {
   return 0
 }
 
+# health_security —— 安全模块状态（SELinux / AppArmor / KySec / lockdown）
+# 国产系统（UOS/麒麟）与 RHEL 系常开安全模块，脚本被拦时第一个要看这里。
+health_security() {
+  local __found=0 __v=""
+
+  # SELinux
+  if os_has_cmd getenforce; then
+    __found=1
+    __v=$(getenforce 2>/dev/null || printf '?')
+    case "$__v" in
+      Enforcing) lin_check_ok "SELinux: Enforcing" ;;
+      Permissive) lin_check_warn "SELinux: Permissive（只记不拦）" ;;
+      Disabled) lin_check_ok "SELinux: Disabled" ;;
+      *) lin_check_warn "SELinux: 未知状态 ${__v}" ;;
+    esac
+  fi
+
+  # AppArmor
+  if os_has_cmd aa-enabled && aa-enabled >/dev/null 2>&1; then
+    __found=1
+    lin_check_ok "AppArmor: 已启用"
+  elif [ -r /sys/module/apparmor/parameters/enabled ]; then
+    __found=1
+    case "$(cat /sys/module/apparmor/parameters/enabled 2>/dev/null)" in
+      Y*) lin_check_ok "AppArmor: 已启用" ;;
+      *) lin_check_ok "AppArmor: 未启用" ;;
+    esac
+  fi
+
+  # KySec（麒麟安全模块）
+  if os_has_cmd kysec_status; then
+    __found=1
+    __v=$(kysec_status 2>/dev/null | awk 'NR==1 {print $NF}')
+    case "$__v" in
+      normal | Normal) lin_check_ok "KySec: normal" ;;
+      *) lin_check_warn "KySec: ${__v:-unknown}（可能影响脚本执行）" ;;
+    esac
+  fi
+
+  # 内核 lockdown
+  if [ -r /sys/kernel/security/lockdown ]; then
+    __found=1
+    __v=$(cat /sys/kernel/security/lockdown 2>/dev/null)
+    case "$__v" in
+      *"[none]"*) lin_check_ok "lockdown: none" ;;
+      *"[integrity]"*) lin_check_warn "lockdown: integrity（内核模块加载受限）" ;;
+      *"[confidentiality]"*) lin_check_warn "lockdown: confidentiality" ;;
+    esac
+  fi
+
+  if [ "$__found" -eq 0 ]; then
+    lin_check_skip "安全模块检查: 未发现 SELinux/AppArmor/KySec/lockdown"
+  fi
+  return 0
+}
+
 # health_cert —— 服务器证书有效期（目录可配；默认不含 CA bundle 目录）
 health_cert() {
   local __dirs="" __warn="" __f="" __n=0
@@ -561,5 +619,5 @@ health_oom() {
   return 0
 }
 
-ltb_cmd health "系统健康巡检（只读）" "health [all|disk|inode|mem|load|swap|svc|time|user|reboot|cert|dns|conn|zombie|fd|raid|oom] [--json]" \
+ltb_cmd health "系统健康巡检（只读）" "health [all|disk|inode|mem|load|swap|svc|time|user|reboot|security|cert|dns|conn|zombie|fd|raid|oom] [--json]" \
   --group "健康与排障" --risk low

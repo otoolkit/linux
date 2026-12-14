@@ -122,6 +122,7 @@ ext/*.sh               扩展（与内置命令同权）
 | 扩展与基础 | `ai` | AI agent 接口（guide / commands / recipes） |
 | 扩展与基础 | `update` | 自升级（check 查版本 / run 就地更新，离线 `--from`） |
 | 健康与排障 | `watch` | 巡检循环：health/audit 定时体检（`--count`/`--json`/`--fail-fast`） |
+| 系统信息 | `distro` | 发行版识别与适配提示（show/quirks，`--json`） |
 | 收集与工具 | `gather` | 采集主机信息/软件清单/NTP/网络/sysctl 配置，导出 bundle.tar.gz |
 | 收集与工具 | `transfer` | 跨主机传输（scp + 双端 sha256 校验，push/pull/relay） |
 | 收集与工具 | `apply` | 导入采集包并应用配置（默认 dry-run，`--yes` 才写） |
@@ -165,6 +166,26 @@ linuxtoolbox embed to /path/to/other-project
 
 只拷基础层（`lib/` + `vendor/shellkit` + `VERSION` + `API.md`），
 不拷 commands/tests/ext —— 应用层让对方自己长。公开 API 见 `linuxtoolbox api`。
+
+## 发行版支持
+
+`linuxtoolbox distro` 识别发行版并给出适配提示（`distro quirks`），`--json` 供脚本消费。
+
+| 发行版 | 家族 | 包管理 | 服务/防火墙 | 备注 |
+|---|---|---|---|---|
+| Ubuntu（桌面/服务器） | debian | apt/dpkg | systemd · ufw | 桌面版 snap 需单独清理 |
+| Debian / 优麒麟桌面 | debian | apt/dpkg | systemd | — |
+| CentOS / Rocky / Alma | rhel | dnf/yum | systemd · firewalld | CentOS 7 EOL 注意换源 |
+| OpenCloudOS | rhel | dnf/yum | systemd · firewalld | 腾讯主导，RHEL 兼容 |
+| AliOS / Alibaba Cloud Linux / Anolis | rhel | dnf/yum | systemd · firewalld | 阿里系，云镜像默认无桌面 |
+| UOS 统信（桌面/服务器） | debian | apt/dpkg | systemd | 常见离线 apt 源；安全模块看 security 项 |
+| Kylin 麒麟服务器 V10 | rhel | dnf/yum | systemd · firewalld | 常开 SELinux/KySec |
+| Kylin 麒麟桌面 / 优麒麟 | debian/rhel 自动判定 | apt 或 dnf | systemd | 按 ID_LIKE 自动归族 |
+
+- **桌面 / 服务器形态**自动判定（`distro` 的 Variant），桌面形态的注意事项进 `quirks`
+- **安全模块巡检**：`health security` 识别 SELinux / AppArmor / KySec / 内核 lockdown
+  （国产系统常开安全模块，脚本被拦时第一个看这里）
+- 其他发行版按 `ID_LIKE` 自动归族；doctor 实测能力为准
 
 ## 开发
 

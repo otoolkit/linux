@@ -393,9 +393,9 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><b>29</b><span>子命令</span></div>
+      <div class="stat"><b>31</b><span>子命令</span></div>
       <div class="stat"><b>16</b><span>巡检项</span></div>
-      <div class="stat"><b>7</b><span>测试文件</span></div>
+      <div class="stat"><b>10</b><span>测试文件</span></div>
       <div class="stat"><b>0</b><span>外部依赖</span></div>
     </div>
 
@@ -660,7 +660,7 @@ cp config.example config
 export PATH="$HOME/.local/bin:$PATH"
 
 <span class="c"># 跑测试与静态检查（开发）</span>
-make test    <span class="c"># 7 个测试文件，真实二进制，离线可跑</span>
+make test    <span class="c"># 10 个测试文件，真实二进制，离线可跑</span>
 make lint    <span class="c"># shellcheck 0 警告</span>
 
 <span class="c"># 生成补全（含扩展命令）</span>
@@ -675,7 +675,7 @@ linuxtoolbox --completion bash &gt; /etc/bash_completion.d/linuxtoolbox</div>
   <section id="commands">
     <div class="sec-head reveal">
       <div class="sec-num">05 — commands</div>
-      <h2 class="sec-title">29 条命令，按场景分组</h2>
+      <h2 class="sec-title">31 条命令，按场景分组</h2>
       <p class="sec-sub">搜索或点分组筛选。风险等级驱动交互确认策略——high 默认拒绝，clean 默认 dry-run。</p>
     </div>
 
@@ -730,6 +730,8 @@ linuxtoolbox --completion bash &gt; /etc/bash_completion.d/linuxtoolbox</div>
           <tr data-group="扩展与基础"><td>扩展与基础</td><td><code>embed</code></td><td>嵌出基础库到别的工程（to DIR | api）</td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="扩展与基础"><td>扩展与基础</td><td><code>ai</code></td><td>AI agent 接口（guide / commands / recipes）</td><td><span class="tag tag-low">low</span></td></tr>
           <tr data-group="扩展与基础"><td>扩展与基础</td><td><code>api</code> / <code>version</code></td><td>公开 API 文档 / 版本信息</td><td><span class="tag tag-low">low</span></td></tr>
+          <tr data-group="扩展与基础"><td>扩展与基础</td><td><code>update</code></td><td>自升级：check 查版本 / run 就地更新（离线 <code>--from</code>）</td><td><span class="tag tag-mid">medium</span></td></tr>
+          <tr data-group="健康与排障"><td>健康与排障</td><td><code>watch</code></td><td>巡检循环：health/audit 定时体检（<code>--count</code> 圈数）</td><td><span class="tag tag-low">low</span></td></tr>
           <tr class="empty-row" id="cmd-empty" style="display:none"><td colspan="4">没有匹配的命令 — 试试别的关键词</td></tr>
         </tbody>
       </table>
@@ -807,7 +809,7 @@ lin_check_end</code></pre>
 <span class="layer">lib/interactive.sh</span>   <span class="note">交互前端（菜单 + REPL，元数据驱动）</span>
 <span class="arr">        ↑</span>
 <span class="layer">bin/linuxtoolbox</span>     <span class="note">入口：直接执行 / 交互 / 补全</span>
-<span class="layer">commands/*.sh</span>        <span class="note">28 条内置命令，末尾 ltb_cmd 注册</span>
+<span class="layer">commands/*.sh</span>        <span class="note">30 条内置命令，末尾 ltb_cmd 注册</span>
 <span class="layer">ext/*.sh</span>             <span class="note">扩展（自动发现，与内置同权）</span>
       </div>
 

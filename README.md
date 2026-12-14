@@ -115,6 +115,9 @@ ext/*.sh               扩展（与内置命令同权）
 | 扩展与基础 | `extend` | 扩展管理（list/path/new/doc） |
 | 扩展与基础 | `embed` | 嵌出基础库到别的工程 |
 | 扩展与基础 | `api` / `version` | 公开 API / 版本 |
+| 扩展与基础 | `ai` | AI agent 接口（guide / commands / recipes） |
+| 扩展与基础 | `update` | 自升级（check 查版本 / run 就地更新，离线 `--from`） |
+| 健康与排障 | `watch` | 巡检循环：health/audit 定时体检（`--count`/`--json`/`--fail-fast`） |
 
 ## 扩展：别人可以往你身上加命令
 

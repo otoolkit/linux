@@ -92,7 +92,7 @@ ai_guide() {
   cat <<'EOF'
 
 ## WHAT
-Offline Linux ops toolbox. 29 subcommands: health inspection, disk/inode,
+Offline Linux ops toolbox. 31 subcommands: health inspection, disk/inode,
 process/service, network, logs, backup/restore, NTP, firewall, security audit,
 collect, cheat sheet. Interactive menu + REPL when run with no args.
 
@@ -156,7 +156,9 @@ collect, cheat sheet. Interactive menu + REPL when run with no args.
   backup a dir       linuxtoolbox backup <path> -o <outdir>
   probe a port       linuxtoolbox net port <host> <port>   # exit 0=open, 3=closed
   wait for a port    linuxtoolbox net wait <host> <port> --timeout 60  # 0=ready 4=timeout
-  find the command   linuxtoolbox ai commands | awk -F'\t' '$2 ~ /磁盘/'
+find the command   linuxtoolbox ai commands | awk -F'\t' '$2 ~ /磁盘/'
+  looped health      linuxtoolbox watch health --interval 60 --count 10 --json
+  self upgrade       linuxtoolbox update check        # run 更新；--from 离线包
 
 ## EXTEND
 Drop a .sh into $LTB_HOME/ext, $LTB_EXT_DIR, or ~/.linuxtoolbox/ext;

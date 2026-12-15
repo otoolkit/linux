@@ -125,6 +125,11 @@ CentOS/Rocky/Alma、OpenCloudOS、AliOS(alinux·anolis)、UOS 统信、Kylin 麒
     . <target>/vendor/linuxtoolbox/lib/bootstrap.sh
     # lin_conf / lin_check_* / lin_need_tools / lin_distro ... （见 linuxtoolbox api）
 
+shellkit 落 `vendor/shellkit` 共享槽（嵌 N 个 toolbox 只留一份，已有就跳过）。
+反过来借同族其它 toolbox 用 `use_toolbox <NAME> [BASE]`（如
+`use_toolbox k8stoolbox "$PWD"` 拿到 `k8s_*`）；只 source 它的
+`lib/bootstrap.sh`，它自带的 `vendor/shellkit` 不会被引用。
+
 ## 环境变量
 
 | 变量 | 作用 |

@@ -113,6 +113,27 @@ newproject/
 同一 bash 进程里 source 多个工程的 `bootstrap.sh` 是安全的：`load_shellkit`
 有加载守卫，第二次不会再 source shellkit，也就不会冲掉先注册的子命令。
 
+## 组合复用（借同族其它 toolbox）
+
+`use_toolbox` 是借同族其它 toolbox 能力的标准入口（`lib/find_shellkit.sh` 里，
+四个 toolbox 通用）：
+
+```bash
+. /path/to/linuxtoolbox/lib/bootstrap.sh     # 先装好 shellkit 与 lin_*
+use_toolbox k8stoolbox "$PWD" || exit $?     # 借来 k8s_*
+use_toolbox vmtoolbox "$PWD" || exit $?      # 借来 vm_*
+lin_need_tools tar && k8s_kubectl get nodes  # 多套 API 同时可用
+```
+
+解析顺序：`../<NAME>` → `vendor/<NAME>` → `~/.local/share/<NAME>` → `/usr/local/share/<NAME>`。
+只 source 目标的 `lib/bootstrap.sh`（基础层，不带它的命令与界面）；
+shellkit 只用调用方已加载的那一份 —— 目标自带的 `vendor/shellkit` **不会被引用**。
+同一 NAME 一个进程只加载一次（记在 `SK_TOOLBOX_LOADED`），出参 `TOOLBOX_ROOT`。
+退出码：0 成功（含已借过）/ 2 借不到 / 3 找不到。
+
+同级检出、上面的组装布局、`embed` 出的 `vendor/<toolbox>` 布局都在第一级
+`../<NAME>` 命中；独立安装走 `~/.local/share/<NAME>`。
+
 ## 命令一览
 
 | 分组 | 命令 | 说明 |
@@ -189,9 +210,9 @@ linuxtoolbox embed to /path/to/other-project
 ```
 
 只拷基础层（`lib/` + `VERSION` + `API.md`），不拷 commands/tests/ext ——
-应用层让对方自己长。`vendor/shellkit` 有就一并拷（副本可独立跑）；
-没有也能嵌出，对方靠 `lib/find_shellkit.sh` 的查找链用共享 shellkit。
-公开 API 见 `linuxtoolbox api`。
+应用层让对方自己长。shellkit 落共享槽 `vendor/shellkit/`（嵌 N 个 toolbox
+只留一份，已有就跳过）；本工程没自带也能嵌出，对方靠 `lib/find_shellkit.sh`
+的查找链用共享 shellkit。公开 API 见 `linuxtoolbox api`。
 
 ## 发行版支持
 

@@ -21,7 +21,7 @@
 
 ```bash
 # 在线一键（拉最新 Release，校验 SHA256 后装到 ~/.local，无需 root）
-curl -fsSL https://raw.githubusercontent.com/otoolkit/linuxtoolbox/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/otoolkit/linux/main/install.sh | bash
 
 # 本地 / 离线（克隆或拷贝仓库后）
 ./install.sh

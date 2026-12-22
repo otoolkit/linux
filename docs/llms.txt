@@ -162,6 +162,6 @@ shellkit 落点由 `lib/find_shellkit.sh` 查找（先命中先用）：
 ## 链接
 
 - 网站：https://yi-nology.github.io/linuxtoolbox/
-- 仓库：https://github.com/otoolkit/linuxtoolbox
+- 仓库：https://github.com/otoolkit/linux
 - 库（shellkit）：https://github.com/yi-nology/shellkit
 - 同族：k8stoolbox / vmtoolbox（同一架构）

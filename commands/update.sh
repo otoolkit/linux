@@ -44,7 +44,7 @@ cmd_update() {
   # ---- check：只查最新版本 ----
   if [ "$__action" = "check" ]; then
     local __latest=""
-    __latest=$(http_github_latest_tag yi-nology/linuxtoolbox)
+    __latest=$(http_github_latest_tag otoolkit/linuxtoolbox)
     if [ -z "$__latest" ]; then
       log_error "查不到最新版本（网络不可达，或还没有 Release）"
       return "$SK_NET"
@@ -93,7 +93,7 @@ cmd_update() {
   else
     # 在线路径：拉最新 Release
     local __latest="" __tar_url="" __sum_url=""
-    __latest=$(http_github_latest_tag yi-nology/linuxtoolbox)
+    __latest=$(http_github_latest_tag otoolkit/linuxtoolbox)
     if [ -z "$__latest" ]; then
       log_error "查不到最新版本（网络不可达，或还没有 Release）"
       return "$SK_NET"
@@ -107,8 +107,8 @@ cmd_update() {
       fi
     fi
     log_info "目标版本: ${__cur} → ${__latest}"
-    __tar_url=$(http_github_release_asset yi-nology/linuxtoolbox "linuxtoolbox-.*\.tar\.gz")
-    __sum_url=$(http_github_release_asset yi-nology/linuxtoolbox "SHA256SUMS")
+    __tar_url=$(http_github_release_asset otoolkit/linuxtoolbox "linuxtoolbox-.*\.tar\.gz")
+    __sum_url=$(http_github_release_asset otoolkit/linuxtoolbox "SHA256SUMS")
     if [ -z "$__tar_url" ] || [ -z "$__sum_url" ]; then
       log_error "Release 资产不完整（缺 tar 包或 SHA256SUMS）"
       return "$SK_NET"

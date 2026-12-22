@@ -163,6 +163,9 @@ shellkit 落点由 `lib/find_shellkit.sh` 查找（先命中先用）：
 
 - 网站：https://otoolkit.github.io/linux/
 - 家族官网：https://otoolkit.github.io/
+- 工具箱矩阵：https://otoolkit.github.io/toolboxes/
+- AI 使用指南：https://otoolkit.github.io/ai-guide/
+- 站点总览 AI 参考：https://otoolkit.github.io/llms.txt
 - 仓库：https://github.com/otoolkit/linux
 - 库（shellkit）：https://github.com/yi-nology/shellkit
 - 同族：k8stoolbox / vmtoolbox（同一架构）

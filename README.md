@@ -1,13 +1,15 @@
 # linuxToolbox
 
-[![Pages](https://img.shields.io/badge/🌐-使用网站-yi--nology.github.io/linuxtoolbox-3fb950)](https://yi-nology.github.io/linuxtoolbox/)
+[![OToolkit 官网](https://img.shields.io/badge/🌐-OToolkit%20官网-0d7a5f)](https://otoolkit.github.io/)
+
+[![Pages](https://img.shields.io/badge/🌐-使用网站-otoolkit.github.io/linux-3fb950)](https://otoolkit.github.io/linux/)
 [![Bash](https://img.shields.io/badge/bash-3.2%2B-4EAA25)](https://github.com/yi-nology/shellkit)
 [![shellkit](https://img.shields.io/badge/built%20on-shellkit-8A8A8A)](https://github.com/yi-nology/shellkit)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-**同族三件套**（同一套 shellkit 架构的离线运维工具，覆盖集群 / 主机 / 虚拟机）：
+**OToolkit 家族**（同一套 ShellKit 架构的离线运维工具，覆盖操作系统 / 集群 / 虚拟机 / 镜像 / 数据库 / 中间件 / 可观测性）：
 
-[K8sToolbox](https://yi-nology.github.io/k8stoolbox/)（K8s 集群） · **[LinuxToolbox](https://yi-nology.github.io/linuxtoolbox/)**（Linux 主机 · 当前） · [vmToolbox](https://yi-nology.github.io/vmtoolbox/)（虚拟机）
+[统一官网](https://otoolkit.github.io/) · [K8sToolbox](https://otoolkit.github.io/k8s/) · [LinuxToolbox](https://otoolkit.github.io/linux/) · [vmToolbox](https://otoolkit.github.io/vm/) · [imgToolbox](https://otoolkit.github.io/img/)
 
 离线可用、可交互、可扩展的 **Linux 系统运维工具箱** —— 也可以被别的工程**当基础库引用**。
 
@@ -195,7 +197,7 @@ linuxtoolbox audit --json        # 同上
 linuxtoolbox sysinfo --json      # 一屏摘要对象
 ```
 
-机器可读入口（网页同款内容）：<https://yi-nology.github.io/linuxtoolbox/llms.txt>
+机器可读入口（网页同款内容）：<https://otoolkit.github.io/linux/llms.txt>
 
 约定：stdout 只给数据，日志走 stderr；退出码即接口
 （0 成功 / 1 巡检有 FAIL / 2 用法错 / 3 前置不满足 / 5 校验失败）。

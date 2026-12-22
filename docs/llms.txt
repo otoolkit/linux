@@ -2,7 +2,7 @@
 
 > 离线可用、可交互、可扩展的 Linux 运维工具箱。35 个子命令覆盖健康巡检、磁盘与 inode、进程服务、网络、日志、备份恢复、NTP、防火墙、安全基线、现场打包。stdout 只给数据，退出码即接口，Bash 3.2+。
 
-AI agent 从这里开始：下面的命令清单与输出契约是自足的，不需要再抓网页。人类文档见 https://yi-nology.github.io/linuxtoolbox/
+AI agent 从这里开始：下面的命令清单与输出契约是自足的，不需要再抓网页。人类文档见 https://otoolkit.github.io/linux/
 
 ## 机器接口（本工具自带）
 
@@ -161,7 +161,8 @@ shellkit 落点由 `lib/find_shellkit.sh` 查找（先命中先用）：
 
 ## 链接
 
-- 网站：https://yi-nology.github.io/linuxtoolbox/
+- 网站：https://otoolkit.github.io/linux/
+- 家族官网：https://otoolkit.github.io/
 - 仓库：https://github.com/otoolkit/linux
 - 库（shellkit）：https://github.com/yi-nology/shellkit
 - 同族：k8stoolbox / vmtoolbox（同一架构）

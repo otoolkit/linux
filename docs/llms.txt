@@ -24,7 +24,7 @@ AI agent 从这里开始：下面的命令清单与输出契约是自足的，�
 安全与权限：`user` `firewall` `expiry` `audit`（安全基线，支持 --json）
 软件与内核：`pkg` `sysctl`
 收集与工具：`collect` `gather` `apply` `transfer` `cheat`
-扩展与基础：`doctor` `extend` `embed` `update` `api` `version` `ai` + 示例扩展 `hello`
+扩展与基础：`doctor` `extend` `embed` `update` `api` `version` `ai` `related` + 示例扩展 `hello`
 健康与排障补充：`watch`（health/audit 定时巡检循环）
 
 完整清单与分组/风险/依赖：`linuxtoolbox ai commands`

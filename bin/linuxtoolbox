@@ -68,6 +68,48 @@ case "${1:-}" in
     ;;
 esac
 
+# 单命令帮助：优先 help_<cmd>，缺失时回退注册表 usage/desc（与同族 k8stoolbox /
+# imgtoolbox 对齐；不拦截的话 -h/--help 会掉进 cli_opts 报 unknown option，rc=2）。
+_ltb_help_of() {
+  local __name=${1:-} __fn __u __d
+  __fn="help_$(printf '%s' "$__name" | tr '-' '_')"
+  if declare -F "$__fn" >/dev/null 2>&1; then
+    "$__fn"
+    return 0
+  fi
+  __u=$(ltb_cmd_get "$__name" usage 2>/dev/null) || return 1
+  __d=$(ltb_cmd_get "$__name" desc 2>/dev/null) || __d=""
+  printf 'Usage: %s %s\n\n%s\n' "$SK_PROG" "${__u:-$__name}" "$__d"
+  printf '\n%s\n' '退出码: 0 成功 / 1 失败 / 2 用法错 / 3 前置不满足 / 4 网络 / 5 校验失败'
+  return 0
+}
+
+# help <cmd> 形式（AI/脚本习惯）
+if [ "${1:-}" = "help" ] && [ -n "${2:-}" ]; then
+  _ltb_help_of "$2" || { log_error "no such command: $2"; exit 2; }
+  exit 0
+fi
+
+# <cmd> -h / --help
+if [ "$#" -ge 2 ]; then
+  case "$2" in
+    -h | --help)
+      _ltb_help_of "$1" || { log_error "no such command: $1"; exit 2; }
+      exit 0
+      ;;
+  esac
+fi
+
+# <cmd> <action> -h / --help —— 动作没有独立 help_*，回退到命令级说明
+if [ "$#" -ge 3 ]; then
+  case "$3" in
+    -h | --help)
+      _ltb_help_of "$1" || { log_error "no such command: $1"; exit 2; }
+      exit 0
+      ;;
+  esac
+fi
+
 # 直接执行：剩下的交给 CLI 分发器，完事记一行审计。
 __ltb_rc=0
 cli_run "$@" || __ltb_rc=$?

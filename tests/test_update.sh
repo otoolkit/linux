@@ -30,9 +30,11 @@ cp "$TEST_ROOT/bin/linuxtoolbox" "$TARGET/bin/"
 printf '0.0.1\n' >"$TARGET/VERSION"
 printf 'KEEP=this-marker\n' >"$TARGET/config"
 
-# CASE: git 检出的源码树拒绝被 update 覆盖（exit 3）
+# CASE: git 检出的目标目录拒绝被 update 覆盖（exit 3）
+GITCHECK="$T/gitcheck"
+mkdir -p "$GITCHECK/.git"
 rc=0
-"$ENTRY" update check >/dev/null 2>&1 || rc=$?
+"$ENTRY" update check --prefix "$GITCHECK" >/dev/null 2>&1 || rc=$?
 assert_eq "3" "$rc" "refuses to update a git checkout"
 
 # CASE: --from 离线升级：版本替换、二进制可用、config 保留

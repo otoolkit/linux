@@ -44,8 +44,8 @@ old2="$T/logs/toolbox-20200101.log"
 printf 'old\n' >"$old2"
 touch -t 202001011200 "$old" "$old2"
 "$ENTRY" version >/dev/null 2>&1
-assert_false test -f "$old" "expired audit file pruned"
-assert_false test -f "$old2" "expired step log pruned"
+assert_false test -f "$old"
+assert_false test -f "$old2"
 
 # CASE: 日志目录不可写 → 主功能不受影响（安静降级）
 unset LTB_LOG_DIR

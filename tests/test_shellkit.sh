@@ -66,18 +66,16 @@ else
 fi
 
 # CASE: 危险操作二次确认 —— 非交互（stdin 非 TTY）直接放行到业务前置检查
-# sysctl set 会走到 root 检查（非 root → 3）；若确认逻辑在非 TTY 下误拦会是 1
+# 用不含 sysctl 的最小 PATH：非 root 卡在 root 检查（3），root 卡在缺 sysctl（3）。
+# 两种身份都到 3，且 root 下也不会真的去改 /proc/sys（避免测试污染宿主机）。
 rc=0
-"$ENTRY" sysctl set vm.swappiness 60 >/dev/null 2>&1 || rc=$?
+PATH="/usr/bin:/bin" "$ENTRY" sysctl set vm.swappiness 60 >/dev/null 2>&1 || rc=$?
 assert_eq "3" "$rc" "non-tty: danger confirm passes through to precondition"
 
-# service stop 同理（macOS 无 systemd → 3；Linux 非 root/正常则继续）
+# service stop 同理：不存在的 unit 应落到前置不满足(3)（macOS 无 systemd → 3）
 rc=0
 "$ENTRY" service stop definitely-not-a-unit >/dev/null 2>&1 || rc=$?
-case "$rc" in
-  0 | 1 | 3) ;;
-  *) _fail "service stop non-tty returned $rc" ;;
-esac
+assert_eq "3" "$rc" "service stop nonexistent unit returns 3"
 
 # CASE: 并发锁 —— 锁被持有时 backup 拒绝（exit 3），释放后成功
 T=$(mktemp -d "${TEST_TMP_ROOT}/lock.XXXXXX")

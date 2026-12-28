@@ -46,7 +46,7 @@ rc=0
 out=$("$ENTRY" apply "$G" --root "$ROOT" 2>/dev/null) || rc=$?
 assert_eq "0" "$rc" "apply dry-run succeeds"
 assert_contains "$out" "DRY-RUN" "apply defaults to dry-run"
-assert_false test -f "$ROOT/etc/hosts" "dry-run writes nothing"
+assert_false test -f "$ROOT/etc/hosts"
 
 # CASE: apply --yes 写入沙箱（--root），内容与采集一致
 rc=0
@@ -70,7 +70,7 @@ printf 'deadbeef  host.json\n' >>"$G/MANIFEST"
 rc=0
 "$ENTRY" apply "$G" --root "$T/root2" --yes >/dev/null 2>&1 || rc=$?
 assert_eq "5" "$rc" "tampered manifest rejected"
-assert_false test -d "$T/root2/etc" "nothing applied on verify fail"
+assert_false test -d "$T/root2/etc"
 
 # CASE: apply 非采集包 → 3 或 5
 rc=0

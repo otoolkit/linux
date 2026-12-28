@@ -72,6 +72,20 @@ case "$rc" in
   *) _fail "service list returned $rc (want 0 or 3)" ;;
 esac
 
+# CASE: service failed 动作与 --failed 选项均被接受（无 systemd 也应是 0 或 3）
+rc=0
+"$ENTRY" service failed >/dev/null 2>&1 || rc=$?
+case "$rc" in
+  0 | 3) ;;
+  *) _fail "service failed returned $rc (want 0 or 3)" ;;
+esac
+rc=0
+"$ENTRY" service list --failed >/dev/null 2>&1 || rc=$?
+case "$rc" in
+  0 | 3) ;;
+  *) _fail "service list --failed returned $rc (want 0 or 3)" ;;
+esac
+
 # ---- 常规运维命令（time/mount/cron/firewall/expiry/pkg/sysctl/smart）----
 
 # CASE: time status 输出日期与时区
@@ -88,10 +102,13 @@ out=$("$ENTRY" mount list 2>/dev/null)
 assert_exit_code 0 "$ENTRY" mount list
 assert_contains "$out" "MOUNTPOINT" "mount list has header"
 
-# CASE: disk inode 输出 inode 表
+# CASE: disk inode 输出 inode 表（并且 awk 解析无语法错误）
 out=$("$ENTRY" disk inode 2>/dev/null)
+err=$("$ENTRY" disk inode 2>&1 >/dev/null)
 assert_exit_code 0 "$ENTRY" disk inode
 assert_contains "$out" "IUSED" "disk inode has IUSED column"
+assert_contains "$out" "/" "disk inode lists filesystems"
+assert_not_contains "$err" "syntax error" "disk inode awk parses cleanly"
 
 # CASE: cron list 跑得通（无 cron 的平台也应优雅输出）
 out=$("$ENTRY" cron list 2>/dev/null)

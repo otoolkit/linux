@@ -1,20 +1,28 @@
 #!/usr/bin/env bash
 #
 # service 子命令：系统服务状态（只读为主）。
-# 动作：status NAME | list [--failed] | log NAME [-n N]
+# 动作：status NAME | list [failed] | failed | log NAME [-n N]
 # 需要 systemd；macOS/无 systemd 时明确报前置条件错（退出码 3）。
 
 cmd_service() {
-  local __action="" __num=""
+  local __action="" __num="" __only_failed=""
   cli_opt_init
   cli_opt __num --num -n 1
+  cli_opt __only_failed --failed
   cli_opts "$@" || return $?
 
   app_conf_load || return $?
 
   __action=${SK_OPTS_LEFT[0]:-list}
   case "$__action" in
-    list) service_list "${SK_OPTS_LEFT[1]:-}" ;;
+    list)
+      if [ "${__only_failed:-}" = "1" ] || [ "${SK_OPTS_LEFT[1]:-}" = "failed" ]; then
+        service_list failed
+      else
+        service_list "${SK_OPTS_LEFT[1]:-}"
+      fi
+      ;;
+    failed) service_list failed ;;
     status)
       if [ -z "${SK_OPTS_LEFT[1]:-}" ]; then
         log_error "用法: linuxtoolbox service status <name>"
@@ -38,7 +46,7 @@ cmd_service() {
       service_ctl "$__action" "${SK_OPTS_LEFT[1]}"
       ;;
     *)
-      lin_suggest_action "${__action}" list status log start stop restart
+      lin_suggest_action "${__action}" list failed status log start stop restart
       return "$SK_USAGE"
       ;;
   esac
@@ -116,10 +124,19 @@ service_ctl() {
   # 启停/重启会造成中断：二次确认
   lin_confirm_danger "service $__action $__name" || return 1
   _service_need || return $?
+  # 与 status/log 一致：不存在的服务返回前置不满足(3)，不把 systemctl 的
+  # 原生退出码（如 5 = unit not found）直接漏成工具箱的「校验失败(5)」。
+  if ! systemctl cat "$__name" >/dev/null 2>&1; then
+    log_error "服务不存在: $__name"
+    return "$SK_PRECOND"
+  fi
   log_info "systemctl $__action $__name"
-  run systemctl "$__action" "$__name"
-  return $?
+  if run systemctl "$__action" "$__name"; then
+    return 0
+  fi
+  log_error "systemctl $__action $__name 执行失败"
+  return "$SK_ERR"
 }
 
-ltb_cmd service "系统服务管理（systemd）" "service [list|failed|status NAME|log NAME|start|stop|restart NAME] [-n N]" \
+ltb_cmd service "系统服务管理（systemd）" "service [list [failed]|failed|status NAME|log NAME|start|stop|restart NAME] [-n N]" \
   --group "进程与服务" --requires "systemctl" --risk medium
